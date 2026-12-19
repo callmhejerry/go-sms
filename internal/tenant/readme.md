@@ -1,1 +1,0 @@
-# tenant provisioning, schema management
