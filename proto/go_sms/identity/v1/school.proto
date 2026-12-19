@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package go_sms.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service SchoolService {
+    rpc CreateSchool(CreateSchoolRequest) returns (CreateSchoolResponse);
+    rpc CreateSchoolBranch(CreateSchoolBranchRequest) returns (CreateSchoolBranchResponse);
+}
+
+
+message School{
+    string id = 1;
+    string name = 2;
+    string slug = 3;
+    google.protobuf.Timestamp created_at = 4;
+}
+
+message SchoolBranch{
+    string id = 1;
+    string name = 2;
+    string address_line = 3;
+    string state = 4;
+    string city = 5;
+    string lga = 6;
+    google.protobuf.Timestamp created_at = 7;
+}
+
+message CreateSchoolResponse{
+    School school = 1;
+}
+message CreateSchoolBranchResponse{
+    SchoolBranch school_branch = 1;
+}
+
+message CreateSchoolRequest{
+    string name = 1;
+    string slug = 2;
+}
+
+message CreateSchoolBranchRequest{
+    string name = 1;
+}

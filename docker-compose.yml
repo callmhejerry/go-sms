@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    ports:
+      - 5434:5432
+    environment:
+      - POSTGRES_USER=go-sms
+      - POSTGRES_PASSWORD=go-sms
+    volumes:
+      - ./deploy/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "localhost",
+          "-U",
+          "go-sms",
+          "-d",
+          "identity",
+        ]
+      interval: 2s
+      timeout: 30s
+      retries: 15
