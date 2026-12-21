@@ -11,6 +11,7 @@ func ServerOptions(logger *slog.Logger) connect.HandlerOption {
 		connect.WithInterceptors(
 			requestIdInterceptor(),
 			loggingInterceptor(logger),
+			errorChecker(),
 		),
 		recover(logger),
 	)

@@ -10,22 +10,35 @@ import (
 	"uuid"
 )
 
-type School struct {
+type EmailVerification struct {
+	TokenHash []byte
+	UserID    uuid.UUID
+	Purpose   string
+	ExpiresAt time.Time
+}
+
+type SchoolRequest struct {
 	ID          uuid.UUID
+	CreatedBy   uuid.UUID
 	LegalName   string
 	DisplayName string
 	Slug        string
+	Status      string
 	CreatedAt   time.Time
 }
 
-type SchoolBranch struct {
-	ID          uuid.UUID
-	SchoolID    uuid.UUID
-	Code        string
-	Name        string
-	AddressLine string
-	State       string
-	City        string
-	Lga         string
-	CreatedAt   time.Time
+type Session struct {
+	TokenHash []byte
+	UserID    uuid.UUID
+	ExpiresAt time.Time
+	CreatedAt time.Time
+}
+
+type User struct {
+	ID           uuid.UUID
+	Email        string
+	PasswordHash string
+	Type         string
+	VerifiedAt   *time.Time
+	CreatedAt    time.Time
 }

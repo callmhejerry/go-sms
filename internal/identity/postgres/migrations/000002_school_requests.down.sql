@@ -1,0 +1,5 @@
+BEGIN;
+
+DROP TABLE IF EXISTS school_requests;
+
+COMMIT;

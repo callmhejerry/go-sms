@@ -1,6 +1,0 @@
-BEGIN;
-
-DROP TABLE IF EXISTS schools;
-DROP TABLE IF EXISTS school_branches;
-
-COMMIT;

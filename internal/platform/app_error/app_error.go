@@ -1,6 +1,11 @@
 package app_error
 
-import "net/http"
+import (
+	"maps"
+	"net/http"
+	"slices"
+	"strings"
+)
 
 const (
 	INTERNAL_CODE   = "INTERNAL"
@@ -14,6 +19,7 @@ type AppError struct {
 	Message string
 	Status  int
 	Err     error
+	Errors  map[string]string
 }
 
 func NewAppError(code, message string, status int, err error) *AppError {
@@ -34,6 +40,36 @@ func Internal(err error) *AppError {
 	}
 }
 
+func NotFound(err error, message string) *AppError {
+	return &AppError{
+		Code:    NOT_FOUND_CODE,
+		Message: message,
+		Status:  http.StatusNotFound,
+		Err:     err,
+	}
+}
+
+func ValidationError(errors map[string]string) *AppError {
+	return &AppError{
+		Code:    VALIDATION_CODE,
+		Message: "invalid inputs",
+		Status:  http.StatusUnprocessableEntity,
+		Err:     nil,
+		Errors:  errors,
+	}
+}
+
 func (a *AppError) Error() string {
-	return a.Error()
+	if len(a.Errors) > 0 {
+		fields := slices.Sorted(maps.Keys(a.Errors))
+		return "invalid input: " + strings.Join(fields, ", ")
+	}
+	return a.Err.Error()
+}
+
+func (a *AppError) Add(field, value string) {
+	if a.Errors == nil {
+		a.Errors = make(map[string]string)
+	}
+	a.Errors[field] = value
 }

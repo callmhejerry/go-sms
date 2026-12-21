@@ -55,6 +55,21 @@ func loggingInterceptor(logger *slog.Logger) connect.UnaryInterceptorFunc {
 	}
 }
 
+func errorChecker() connect.UnaryInterceptorFunc {
+	return func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, request connect.AnyRequest) (connect.AnyResponse, error) {
+			response, err := next(ctx, request)
+			if err == nil {
+				return response, err
+			}
+			if apperr, ok := errors.AsType[*app_error.AppError](err); ok {
+				return response, apperr
+			}
+			return response, app_error.Internal(err)
+		}
+	}
+}
+
 func recover(logger *slog.Logger) connect.HandlerOption {
 	return connect.WithRecover(func(ctx context.Context, s connect.Spec, h http.Header, a any) error {
 		logger.ErrorContext(

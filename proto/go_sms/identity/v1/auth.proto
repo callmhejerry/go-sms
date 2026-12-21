@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package go_sms.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service AuthService{
+    rpc SignUp(SignUpRequest)returns  (SignUpResponse);
+    rpc Login(LoginRequest) returns (LoginResponse);
+}
+
+
+message Session {
+    string session_token = 1;
+    string user_id = 2;
+    string user_email = 3;
+    bool email_verified = 4;
+    google.protobuf.Timestamp expires_at = 5;
+}
+
+message SignUpRequest{
+    string email = 1;
+    string password = 2;
+}
+
+message SignUpResponse{
+    Session session = 1;
+}
+
+message LoginRequest{
+    string email = 1;
+    string password = 2;
+}
+
+message LoginResponse{
+    Session session = 1;
+}
+
