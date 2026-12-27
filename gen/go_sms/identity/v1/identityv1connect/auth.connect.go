@@ -37,12 +37,34 @@ const (
 	AuthServiceSignUpProcedure = "/go_sms.identity.v1.AuthService/SignUp"
 	// AuthServiceLoginProcedure is the fully-qualified name of the AuthService's Login RPC.
 	AuthServiceLoginProcedure = "/go_sms.identity.v1.AuthService/Login"
+	// AuthServiceEmailVerificationProcedure is the fully-qualified name of the AuthService's
+	// EmailVerification RPC.
+	AuthServiceEmailVerificationProcedure = "/go_sms.identity.v1.AuthService/EmailVerification"
+	// AuthServiceVerifyEmailProcedure is the fully-qualified name of the AuthService's VerifyEmail RPC.
+	AuthServiceVerifyEmailProcedure = "/go_sms.identity.v1.AuthService/VerifyEmail"
+	// AuthServiceLookupSessionProcedure is the fully-qualified name of the AuthService's LookupSession
+	// RPC.
+	AuthServiceLookupSessionProcedure = "/go_sms.identity.v1.AuthService/LookupSession"
+	// AuthServicePasswordResetProcedure is the fully-qualified name of the AuthService's PasswordReset
+	// RPC.
+	AuthServicePasswordResetProcedure = "/go_sms.identity.v1.AuthService/PasswordReset"
+	// AuthServiceResetPasswordProcedure is the fully-qualified name of the AuthService's ResetPassword
+	// RPC.
+	AuthServiceResetPasswordProcedure = "/go_sms.identity.v1.AuthService/ResetPassword"
+	// AuthServiceLogoutProcedure is the fully-qualified name of the AuthService's Logout RPC.
+	AuthServiceLogoutProcedure = "/go_sms.identity.v1.AuthService/Logout"
 )
 
 // AuthServiceClient is a client for the go_sms.identity.v1.AuthService service.
 type AuthServiceClient interface {
 	SignUp(context.Context, *v1.SignUpRequest) (*v1.SignUpResponse, error)
 	Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error)
+	EmailVerification(context.Context, *v1.EmailVerificationRequest) (*v1.EmailVerificationResponse, error)
+	VerifyEmail(context.Context, *v1.VerifyEmailRequest) (*v1.VerifyEmailResponse, error)
+	LookupSession(context.Context, *v1.LookupSessionRequest) (*v1.LookupSessionResponse, error)
+	PasswordReset(context.Context, *v1.PasswordResetRequest) (*v1.PasswordResetResponse, error)
+	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
+	Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error)
 }
 
 // NewAuthServiceClient constructs a client for the go_sms.identity.v1.AuthService service. By
@@ -68,13 +90,55 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("Login")),
 			connect.WithClientOptions(opts...),
 		),
+		emailVerification: connect.NewClient[v1.EmailVerificationRequest, v1.EmailVerificationResponse](
+			httpClient,
+			baseURL+AuthServiceEmailVerificationProcedure,
+			connect.WithSchema(authServiceMethods.ByName("EmailVerification")),
+			connect.WithClientOptions(opts...),
+		),
+		verifyEmail: connect.NewClient[v1.VerifyEmailRequest, v1.VerifyEmailResponse](
+			httpClient,
+			baseURL+AuthServiceVerifyEmailProcedure,
+			connect.WithSchema(authServiceMethods.ByName("VerifyEmail")),
+			connect.WithClientOptions(opts...),
+		),
+		lookupSession: connect.NewClient[v1.LookupSessionRequest, v1.LookupSessionResponse](
+			httpClient,
+			baseURL+AuthServiceLookupSessionProcedure,
+			connect.WithSchema(authServiceMethods.ByName("LookupSession")),
+			connect.WithClientOptions(opts...),
+		),
+		passwordReset: connect.NewClient[v1.PasswordResetRequest, v1.PasswordResetResponse](
+			httpClient,
+			baseURL+AuthServicePasswordResetProcedure,
+			connect.WithSchema(authServiceMethods.ByName("PasswordReset")),
+			connect.WithClientOptions(opts...),
+		),
+		resetPassword: connect.NewClient[v1.ResetPasswordRequest, v1.ResetPasswordResponse](
+			httpClient,
+			baseURL+AuthServiceResetPasswordProcedure,
+			connect.WithSchema(authServiceMethods.ByName("ResetPassword")),
+			connect.WithClientOptions(opts...),
+		),
+		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
+			httpClient,
+			baseURL+AuthServiceLogoutProcedure,
+			connect.WithSchema(authServiceMethods.ByName("Logout")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // authServiceClient implements AuthServiceClient.
 type authServiceClient struct {
-	signUp *connect.Client[v1.SignUpRequest, v1.SignUpResponse]
-	login  *connect.Client[v1.LoginRequest, v1.LoginResponse]
+	signUp            *connect.Client[v1.SignUpRequest, v1.SignUpResponse]
+	login             *connect.Client[v1.LoginRequest, v1.LoginResponse]
+	emailVerification *connect.Client[v1.EmailVerificationRequest, v1.EmailVerificationResponse]
+	verifyEmail       *connect.Client[v1.VerifyEmailRequest, v1.VerifyEmailResponse]
+	lookupSession     *connect.Client[v1.LookupSessionRequest, v1.LookupSessionResponse]
+	passwordReset     *connect.Client[v1.PasswordResetRequest, v1.PasswordResetResponse]
+	resetPassword     *connect.Client[v1.ResetPasswordRequest, v1.ResetPasswordResponse]
+	logout            *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
 }
 
 // SignUp calls go_sms.identity.v1.AuthService.SignUp.
@@ -95,10 +159,70 @@ func (c *authServiceClient) Login(ctx context.Context, req *v1.LoginRequest) (*v
 	return nil, err
 }
 
+// EmailVerification calls go_sms.identity.v1.AuthService.EmailVerification.
+func (c *authServiceClient) EmailVerification(ctx context.Context, req *v1.EmailVerificationRequest) (*v1.EmailVerificationResponse, error) {
+	response, err := c.emailVerification.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// VerifyEmail calls go_sms.identity.v1.AuthService.VerifyEmail.
+func (c *authServiceClient) VerifyEmail(ctx context.Context, req *v1.VerifyEmailRequest) (*v1.VerifyEmailResponse, error) {
+	response, err := c.verifyEmail.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// LookupSession calls go_sms.identity.v1.AuthService.LookupSession.
+func (c *authServiceClient) LookupSession(ctx context.Context, req *v1.LookupSessionRequest) (*v1.LookupSessionResponse, error) {
+	response, err := c.lookupSession.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// PasswordReset calls go_sms.identity.v1.AuthService.PasswordReset.
+func (c *authServiceClient) PasswordReset(ctx context.Context, req *v1.PasswordResetRequest) (*v1.PasswordResetResponse, error) {
+	response, err := c.passwordReset.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ResetPassword calls go_sms.identity.v1.AuthService.ResetPassword.
+func (c *authServiceClient) ResetPassword(ctx context.Context, req *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
+	response, err := c.resetPassword.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// Logout calls go_sms.identity.v1.AuthService.Logout.
+func (c *authServiceClient) Logout(ctx context.Context, req *v1.LogoutRequest) (*v1.LogoutResponse, error) {
+	response, err := c.logout.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // AuthServiceHandler is an implementation of the go_sms.identity.v1.AuthService service.
 type AuthServiceHandler interface {
 	SignUp(context.Context, *v1.SignUpRequest) (*v1.SignUpResponse, error)
 	Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error)
+	EmailVerification(context.Context, *v1.EmailVerificationRequest) (*v1.EmailVerificationResponse, error)
+	VerifyEmail(context.Context, *v1.VerifyEmailRequest) (*v1.VerifyEmailResponse, error)
+	LookupSession(context.Context, *v1.LookupSessionRequest) (*v1.LookupSessionResponse, error)
+	PasswordReset(context.Context, *v1.PasswordResetRequest) (*v1.PasswordResetResponse, error)
+	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
+	Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error)
 }
 
 // NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -120,12 +244,60 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(authServiceMethods.ByName("Login")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authServiceEmailVerificationHandler := connect.NewUnaryHandlerSimple(
+		AuthServiceEmailVerificationProcedure,
+		svc.EmailVerification,
+		connect.WithSchema(authServiceMethods.ByName("EmailVerification")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceVerifyEmailHandler := connect.NewUnaryHandlerSimple(
+		AuthServiceVerifyEmailProcedure,
+		svc.VerifyEmail,
+		connect.WithSchema(authServiceMethods.ByName("VerifyEmail")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceLookupSessionHandler := connect.NewUnaryHandlerSimple(
+		AuthServiceLookupSessionProcedure,
+		svc.LookupSession,
+		connect.WithSchema(authServiceMethods.ByName("LookupSession")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServicePasswordResetHandler := connect.NewUnaryHandlerSimple(
+		AuthServicePasswordResetProcedure,
+		svc.PasswordReset,
+		connect.WithSchema(authServiceMethods.ByName("PasswordReset")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceResetPasswordHandler := connect.NewUnaryHandlerSimple(
+		AuthServiceResetPasswordProcedure,
+		svc.ResetPassword,
+		connect.WithSchema(authServiceMethods.ByName("ResetPassword")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceLogoutHandler := connect.NewUnaryHandlerSimple(
+		AuthServiceLogoutProcedure,
+		svc.Logout,
+		connect.WithSchema(authServiceMethods.ByName("Logout")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/go_sms.identity.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AuthServiceSignUpProcedure:
 			authServiceSignUpHandler.ServeHTTP(w, r)
 		case AuthServiceLoginProcedure:
 			authServiceLoginHandler.ServeHTTP(w, r)
+		case AuthServiceEmailVerificationProcedure:
+			authServiceEmailVerificationHandler.ServeHTTP(w, r)
+		case AuthServiceVerifyEmailProcedure:
+			authServiceVerifyEmailHandler.ServeHTTP(w, r)
+		case AuthServiceLookupSessionProcedure:
+			authServiceLookupSessionHandler.ServeHTTP(w, r)
+		case AuthServicePasswordResetProcedure:
+			authServicePasswordResetHandler.ServeHTTP(w, r)
+		case AuthServiceResetPasswordProcedure:
+			authServiceResetPasswordHandler.ServeHTTP(w, r)
+		case AuthServiceLogoutProcedure:
+			authServiceLogoutHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -141,4 +313,28 @@ func (UnimplementedAuthServiceHandler) SignUp(context.Context, *v1.SignUpRequest
 
 func (UnimplementedAuthServiceHandler) Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.Login is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) EmailVerification(context.Context, *v1.EmailVerificationRequest) (*v1.EmailVerificationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.EmailVerification is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) VerifyEmail(context.Context, *v1.VerifyEmailRequest) (*v1.VerifyEmailResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.VerifyEmail is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) LookupSession(context.Context, *v1.LookupSessionRequest) (*v1.LookupSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.LookupSession is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) PasswordReset(context.Context, *v1.PasswordResetRequest) (*v1.PasswordResetResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.PasswordReset is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.ResetPassword is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.AuthService.Logout is not implemented"))
 }

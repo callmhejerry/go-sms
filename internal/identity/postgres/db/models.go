@@ -27,6 +27,15 @@ type SchoolRequest struct {
 	CreatedAt   time.Time
 }
 
+type SchoolRequestDocument struct {
+	ID        uuid.UUID
+	RequestID uuid.UUID
+	Type      string
+	Url       string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    uuid.UUID

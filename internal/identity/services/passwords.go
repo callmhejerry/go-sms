@@ -41,15 +41,15 @@ func NewPasswordHasher(p Param, atOnce int) *Hasher {
 func (h *Hasher) HashPassword(ctx context.Context, password string) (string, error) {
 	passwordHash, err := h.key(ctx, password)
 	if err != nil {
-		return "", app_error.Internal(fmt.Errorf("Hash Password: %w", err))
+		return "", app_error.Internal(fmt.Errorf("Hash Password: %w", err), "identity")
 	}
 	return passwordHash, nil
 }
 
-func (h *Hasher) CheckPassword(password, passwordHash string) (bool, *app_error.AppError) {
+func (h *Hasher) CheckPassword(password, passwordHash string) (bool, error) {
 	match, err := argon2id.ComparePasswordAndHash(password, passwordHash)
 	if err != nil {
-		return false, app_error.Internal(fmt.Errorf("CheckPassword: %w", err))
+		return false, app_error.Internal(fmt.Errorf("CheckPassword: %w", err), "identity")
 	}
 	return match, nil
 }

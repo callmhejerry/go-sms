@@ -4,56 +4,65 @@ import (
 	"context"
 	"fmt"
 	"html/template"
-	"net/http"
+	"time"
 
 	"github.com/callmhejerry/go-sms/internal/platform/app_error"
 	"github.com/wneessen/go-mail"
 )
 
+const (
+	invalidReceiverEmail = "INVALID_RECEIVER_EMAIL"
+)
+
 type MailerInterface interface {
-	Send(ctx context.Context, to, subject string, body any, data any) *app_error.AppError
+	Send(ctx context.Context, to, subject string, body any, data any) error
 }
 
 type MailerService struct {
-	from string
-	host string
+	client *mail.Client
+	from   string
 }
 
-func NewMailerService(from string) MailerInterface {
-	return &MailerService{from: from}
+func NewMailerService(host string, port int, from string) (MailerInterface, error) {
+	client, err := mail.NewClient(host, mail.WithPort(port), mail.WithTLSPolicy(mail.NoTLS))
+	if err != nil {
+		return nil, fmt.Errorf("Mail client: %w", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	if err := client.DialWithContext(ctx); err != nil {
+		return nil, fmt.Errorf("Mail client: %w", err)
+	}
+	return &MailerService{from: from, client: client}, nil
 }
 
 func (m *MailerService) Send(ctx context.Context, to, subject string, body, data any,
-) *app_error.AppError {
+) error {
 	message := mail.NewMsg()
 	if err := message.From(m.from); err != nil {
-		return app_error.Internal(fmt.Errorf("Mail from: %w", err))
+		return app_error.Internal(fmt.Errorf("Mail from: %w", err), "mailer")
 	}
 	if err := message.To(to); err != nil {
 		return app_error.NewAppError(
-			"INVALID_RECEIVER_EMAIL",
-			"invalid receiver email",
-			http.StatusBadRequest, err)
+			app_error.InvalidCode,
+			invalidReceiverEmail, "mailer", "invalid receiver email", err)
 	}
 
 	message.Subject(subject)
 
 	switch body := body.(type) {
 	case *template.Template:
-		message.SetBodyHTMLTemplate(body, data)
+		err := message.SetBodyHTMLTemplate(body, data)
+		if err != nil {
+			return app_error.Internal(err, "mailer")
+		}
 	case string:
 		message.SetBodyString(mail.TypeTextHTML, body)
 	}
 
-	opts := []mail.Option{}
-
-	client, err := mail.NewClient(m.host, opts...)
-	if err != nil {
-		return app_error.Internal(fmt.Errorf("Mail client: %w", err))
-	}
-
-	if err := client.DialAndSendWithContext(ctx); err != nil {
-		return app_error.Internal(fmt.Errorf("Send mail: %w", err))
+	if err := m.client.DialAndSendWithContext(ctx, message); err != nil {
+		return app_error.Internal(fmt.Errorf("Send mail: %w", err), "mailer")
 	}
 	return nil
 }

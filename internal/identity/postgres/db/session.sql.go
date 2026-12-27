@@ -36,18 +36,32 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (S
 	return i, err
 }
 
+const deleteSession = `-- name: DeleteSession :exec
+DELETE FROM sessions s
+WHERE s.token_hash = $1
+`
+
+func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
+	_, err := q.db.Exec(ctx, deleteSession, tokenHash)
+	return err
+}
+
 const getSession = `-- name: GetSession :one
-SELECT s.user_id, s.expires_at , u.email, u.verified_at
+SELECT s.user_id, s.expires_at , u.id, u.email, u.password_hash, u.type, u.verified_at, u.created_at
 FROM sessions s
 JOIN users u ON u.id = s.user_id
 WHERE s.token_hash = $1 AND s.expires_at > now()
 `
 
 type GetSessionRow struct {
-	UserID     uuid.UUID
-	ExpiresAt  time.Time
-	Email      string
-	VerifiedAt *time.Time
+	UserID       uuid.UUID
+	ExpiresAt    time.Time
+	ID           uuid.UUID
+	Email        string
+	PasswordHash string
+	Type         string
+	VerifiedAt   *time.Time
+	CreatedAt    time.Time
 }
 
 func (q *Queries) GetSession(ctx context.Context, tokenHash []byte) (GetSessionRow, error) {
@@ -56,8 +70,12 @@ func (q *Queries) GetSession(ctx context.Context, tokenHash []byte) (GetSessionR
 	err := row.Scan(
 		&i.UserID,
 		&i.ExpiresAt,
+		&i.ID,
 		&i.Email,
+		&i.PasswordHash,
+		&i.Type,
 		&i.VerifiedAt,
+		&i.CreatedAt,
 	)
 	return i, err
 }

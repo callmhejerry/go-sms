@@ -12,3 +12,11 @@ UPDATE users
 SET verified_at = now()
 WHERE id = $1
 RETURNING *;
+
+
+-- name: UpdatePassword :exec
+UPDATE users 
+SET password_hash = $2
+WHERE id = $1;
+
+

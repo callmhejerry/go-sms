@@ -2,7 +2,6 @@ package identity_service
 
 import (
 	"context"
-	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -14,9 +13,17 @@ import (
 )
 
 var (
-	InvalidEmailError = app_error.NewAppError("INVALID_EMAIL", "Invalid email address", http.StatusUnprocessableEntity, nil)
+	InvalidEmailError = app_error.NewAppError(
+		app_error.InvalidCode,
+		"INVALID_EMAIL",
+		"identity",
+		"Invalid email address", nil)
 
-	BlackListedSlugs = []string{"admin", "www", "api", "app", "status"}
+	BlackListedSlugs    = []string{"admin", "www", "api", "app", "status"}
+	ErrRequiredDocument = app_error.NewAppError(app_error.InvalidCode,
+		"REQUIRED_DOCUMENTS",
+		"identity",
+		"required documents are not complete", nil)
 )
 
 var slugRe = regexp.MustCompile(`^[a-z0-9-]{3,30}$`)
@@ -58,10 +65,30 @@ func (s *SchoolRequestService) CreateSchoolRequest(
 		return nil, app_error.ValidationError(invalidFields)
 	}
 
-	id := uuid.NewV7()
 	return s.schoolRequestRepo.CreateSchoolRequest(
-		ctx, id, schoolLegalName,
+		ctx, schoolLegalName,
 		schoolDisplayName, schoolSlug, identity_domain.DRAFT,
 		userId,
 	)
+}
+
+func (s *SchoolRequestService) SubmitSchoolRequestDocument(
+	ctx context.Context,
+	requestID uuid.UUID,
+	documents []identity_domain.SchoolRequestDocumentEntity,
+) error {
+	requiredDocs := append([]identity_domain.SchoolRequestDocumentType{}, identity_domain.RequiredDocuments...)
+
+	if len(requiredDocs) != len(documents) {
+		return ErrRequiredDocument
+	}
+
+	return s.schoolRequestRepo.SubmitSchoolRequestDocument(ctx, requestID, documents)
+}
+
+func (s *SchoolRequestService) ListSchoolRequests(
+	ctx context.Context,
+	userID uuid.UUID,
+) ([]identity_domain.SchoolRequestEntity, error) {
+	return s.schoolRequestRepo.GetSchoolRequests(ctx, userID)
 }

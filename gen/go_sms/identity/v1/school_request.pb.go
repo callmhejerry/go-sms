@@ -25,9 +25,11 @@ const (
 type School struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Slug          string                 `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	LegalName     string                 `protobuf:"bytes,3,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
+	Slug          string                 `protobuf:"bytes,4,opt,name=slug,proto3" json:"slug,omitempty"`
+	Status        string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -69,9 +71,16 @@ func (x *School) GetId() string {
 	return ""
 }
 
-func (x *School) GetName() string {
+func (x *School) GetDisplayName() string {
 	if x != nil {
-		return x.Name
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *School) GetLegalName() string {
+	if x != nil {
+		return x.LegalName
 	}
 	return ""
 }
@@ -83,11 +92,158 @@ func (x *School) GetSlug() string {
 	return ""
 }
 
+func (x *School) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
 func (x *School) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+type SchoolDocument struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Type          string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SchoolDocument) Reset() {
+	*x = SchoolDocument{}
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SchoolDocument) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SchoolDocument) ProtoMessage() {}
+
+func (x *SchoolDocument) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SchoolDocument.ProtoReflect.Descriptor instead.
+func (*SchoolDocument) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SchoolDocument) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *SchoolDocument) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type SubmitSchoolDocumentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Documents     []*SchoolDocument      `protobuf:"bytes,2,rep,name=documents,proto3" json:"documents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitSchoolDocumentRequest) Reset() {
+	*x = SubmitSchoolDocumentRequest{}
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitSchoolDocumentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitSchoolDocumentRequest) ProtoMessage() {}
+
+func (x *SubmitSchoolDocumentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitSchoolDocumentRequest.ProtoReflect.Descriptor instead.
+func (*SubmitSchoolDocumentRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SubmitSchoolDocumentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SubmitSchoolDocumentRequest) GetDocuments() []*SchoolDocument {
+	if x != nil {
+		return x.Documents
+	}
+	return nil
+}
+
+type SubmitSchoolDocumentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubmitSchoolDocumentResponse) Reset() {
+	*x = SubmitSchoolDocumentResponse{}
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitSchoolDocumentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitSchoolDocumentResponse) ProtoMessage() {}
+
+func (x *SubmitSchoolDocumentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitSchoolDocumentResponse.ProtoReflect.Descriptor instead.
+func (*SubmitSchoolDocumentResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{3}
 }
 
 type CreateSchoolResponse struct {
@@ -99,7 +255,7 @@ type CreateSchoolResponse struct {
 
 func (x *CreateSchoolResponse) Reset() {
 	*x = CreateSchoolResponse{}
-	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[1]
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -111,7 +267,7 @@ func (x *CreateSchoolResponse) String() string {
 func (*CreateSchoolResponse) ProtoMessage() {}
 
 func (x *CreateSchoolResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[1]
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -124,7 +280,7 @@ func (x *CreateSchoolResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSchoolResponse.ProtoReflect.Descriptor instead.
 func (*CreateSchoolResponse) Descriptor() ([]byte, []int) {
-	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{1}
+	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CreateSchoolResponse) GetSchool() *School {
@@ -136,17 +292,17 @@ func (x *CreateSchoolResponse) GetSchool() *School {
 
 type CreateSchoolRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Slug          string                 `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
-	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	Password      string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	Slug          string                 `protobuf:"bytes,1,opt,name=slug,proto3" json:"slug,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	LegalName     string                 `protobuf:"bytes,3,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
+	UserId        string                 `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateSchoolRequest) Reset() {
 	*x = CreateSchoolRequest{}
-	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[2]
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -158,7 +314,7 @@ func (x *CreateSchoolRequest) String() string {
 func (*CreateSchoolRequest) ProtoMessage() {}
 
 func (x *CreateSchoolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[2]
+	mi := &file_go_sms_identity_v1_school_request_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -171,14 +327,7 @@ func (x *CreateSchoolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSchoolRequest.ProtoReflect.Descriptor instead.
 func (*CreateSchoolRequest) Descriptor() ([]byte, []int) {
-	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *CreateSchoolRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
+	return file_go_sms_identity_v1_school_request_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateSchoolRequest) GetSlug() string {
@@ -188,16 +337,23 @@ func (x *CreateSchoolRequest) GetSlug() string {
 	return ""
 }
 
-func (x *CreateSchoolRequest) GetEmail() string {
+func (x *CreateSchoolRequest) GetDisplayName() string {
 	if x != nil {
-		return x.Email
+		return x.DisplayName
 	}
 	return ""
 }
 
-func (x *CreateSchoolRequest) GetPassword() string {
+func (x *CreateSchoolRequest) GetLegalName() string {
 	if x != nil {
-		return x.Password
+		return x.LegalName
+	}
+	return ""
+}
+
+func (x *CreateSchoolRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
 	}
 	return ""
 }
@@ -206,22 +362,35 @@ var File_go_sms_identity_v1_school_request_proto protoreflect.FileDescriptor
 
 const file_go_sms_identity_v1_school_request_proto_rawDesc = "" +
 	"\n" +
-	"'go_sms/identity/v1/school_request.proto\x12\x12go_sms.identity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"{\n" +
+	"'go_sms/identity/v1/school_request.proto\x12\x12go_sms.identity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc1\x01\n" +
 	"\x06School\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04slug\x18\x03 \x01(\tR\x04slug\x129\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"J\n" +
+	"legal_name\x18\x03 \x01(\tR\tlegalName\x12\x12\n" +
+	"\x04slug\x18\x04 \x01(\tR\x04slug\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\tR\x06status\x129\n" +
+	"\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"6\n" +
+	"\x0eSchoolDocument\x12\x12\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\"~\n" +
+	"\x1bSubmitSchoolDocumentRequest\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12@\n" +
+	"\tdocuments\x18\x02 \x03(\v2\".go_sms.identity.v1.SchoolDocumentR\tdocuments\"\x1e\n" +
+	"\x1cSubmitSchoolDocumentResponse\"J\n" +
 	"\x14CreateSchoolResponse\x122\n" +
-	"\x06school\x18\x01 \x01(\v2\x1a.go_sms.identity.v1.SchoolR\x06school\"o\n" +
+	"\x06school\x18\x01 \x01(\v2\x1a.go_sms.identity.v1.SchoolR\x06school\"\x84\x01\n" +
 	"\x13CreateSchoolRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\x14\n" +
-	"\x05email\x18\x03 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x04 \x01(\tR\bpassword2r\n" +
+	"\x04slug\x18\x01 \x01(\tR\x04slug\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1d\n" +
+	"\n" +
+	"legal_name\x18\x03 \x01(\tR\tlegalName\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\tR\x06userId2\xed\x01\n" +
 	"\rSchoolService\x12a\n" +
-	"\fCreateSchool\x12'.go_sms.identity.v1.CreateSchoolRequest\x1a(.go_sms.identity.v1.CreateSchoolResponseB\xd4\x01\n" +
+	"\fCreateSchool\x12'.go_sms.identity.v1.CreateSchoolRequest\x1a(.go_sms.identity.v1.CreateSchoolResponse\x12y\n" +
+	"\x14SubmitSchoolDocument\x12/.go_sms.identity.v1.SubmitSchoolDocumentRequest\x1a0.go_sms.identity.v1.SubmitSchoolDocumentResponseB\xd4\x01\n" +
 	"\x16com.go_sms.identity.v1B\x12SchoolRequestProtoP\x01Z@github.com/callmhejerry/go-sms/gen/go_sms/identity/v1;identityv1\xa2\x02\x03GIX\xaa\x02\x11GoSms.Identity.V1\xca\x02\x11GoSms\\Identity\\V1\xe2\x02\x1dGoSms\\Identity\\V1\\GPBMetadata\xea\x02\x13GoSms::Identity::V1b\x06proto3"
 
 var (
@@ -236,23 +405,29 @@ func file_go_sms_identity_v1_school_request_proto_rawDescGZIP() []byte {
 	return file_go_sms_identity_v1_school_request_proto_rawDescData
 }
 
-var file_go_sms_identity_v1_school_request_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_go_sms_identity_v1_school_request_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_go_sms_identity_v1_school_request_proto_goTypes = []any{
-	(*School)(nil),                // 0: go_sms.identity.v1.School
-	(*CreateSchoolResponse)(nil),  // 1: go_sms.identity.v1.CreateSchoolResponse
-	(*CreateSchoolRequest)(nil),   // 2: go_sms.identity.v1.CreateSchoolRequest
-	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
+	(*School)(nil),                       // 0: go_sms.identity.v1.School
+	(*SchoolDocument)(nil),               // 1: go_sms.identity.v1.SchoolDocument
+	(*SubmitSchoolDocumentRequest)(nil),  // 2: go_sms.identity.v1.SubmitSchoolDocumentRequest
+	(*SubmitSchoolDocumentResponse)(nil), // 3: go_sms.identity.v1.SubmitSchoolDocumentResponse
+	(*CreateSchoolResponse)(nil),         // 4: go_sms.identity.v1.CreateSchoolResponse
+	(*CreateSchoolRequest)(nil),          // 5: go_sms.identity.v1.CreateSchoolRequest
+	(*timestamppb.Timestamp)(nil),        // 6: google.protobuf.Timestamp
 }
 var file_go_sms_identity_v1_school_request_proto_depIdxs = []int32{
-	3, // 0: go_sms.identity.v1.School.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: go_sms.identity.v1.CreateSchoolResponse.school:type_name -> go_sms.identity.v1.School
-	2, // 2: go_sms.identity.v1.SchoolService.CreateSchool:input_type -> go_sms.identity.v1.CreateSchoolRequest
-	1, // 3: go_sms.identity.v1.SchoolService.CreateSchool:output_type -> go_sms.identity.v1.CreateSchoolResponse
-	3, // [3:4] is the sub-list for method output_type
-	2, // [2:3] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	6, // 0: go_sms.identity.v1.School.created_at:type_name -> google.protobuf.Timestamp
+	1, // 1: go_sms.identity.v1.SubmitSchoolDocumentRequest.documents:type_name -> go_sms.identity.v1.SchoolDocument
+	0, // 2: go_sms.identity.v1.CreateSchoolResponse.school:type_name -> go_sms.identity.v1.School
+	5, // 3: go_sms.identity.v1.SchoolService.CreateSchool:input_type -> go_sms.identity.v1.CreateSchoolRequest
+	2, // 4: go_sms.identity.v1.SchoolService.SubmitSchoolDocument:input_type -> go_sms.identity.v1.SubmitSchoolDocumentRequest
+	4, // 5: go_sms.identity.v1.SchoolService.CreateSchool:output_type -> go_sms.identity.v1.CreateSchoolResponse
+	3, // 6: go_sms.identity.v1.SchoolService.SubmitSchoolDocument:output_type -> go_sms.identity.v1.SubmitSchoolDocumentResponse
+	5, // [5:7] is the sub-list for method output_type
+	3, // [3:5] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_go_sms_identity_v1_school_request_proto_init() }
@@ -266,7 +441,7 @@ func file_go_sms_identity_v1_school_request_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_go_sms_identity_v1_school_request_proto_rawDesc), len(file_go_sms_identity_v1_school_request_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

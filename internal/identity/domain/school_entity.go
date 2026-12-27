@@ -8,16 +8,22 @@ import (
 )
 
 type SchoolRequestStatus string
+type SchoolRequestDocumentType string
 
 const (
-	DRAFT            SchoolRequestStatus = "DRAFT"
-	SUBMITTED        SchoolRequestStatus = "SUBMITTED"
-	UNDER_REVIEW     SchoolRequestStatus = "UNDER_REVIEW"
-	VERIFIED         SchoolRequestStatus = "VERIFIED"
-	CHANGES_REQUIRED SchoolRequestStatus = "CHANGES_REQUIRED"
-	REJECTED         SchoolRequestStatus = "REJECTED"
-	FULFILLED        SchoolRequestStatus = "FULFILLED"
+	DRAFT            SchoolRequestStatus = "DRAFT"            // school has not submitted application document
+	SUBMITTED        SchoolRequestStatus = "SUBMITTED"        // school has submitted the application and is under review
+	VERIFIED         SchoolRequestStatus = "VERIFIED"         // school has been verified
+	CHANGES_REQUIRED SchoolRequestStatus = "CHANGES_REQUIRED" // school's application needs a change
+	REJECTED         SchoolRequestStatus = "REJECTED"         // schools application has been rejected
+	FULFILLED        SchoolRequestStatus = "FULFILLED"        // school has successfully created their profile
 )
+
+const (
+	CAC SchoolRequestDocumentType = "CAC"
+)
+
+var RequiredDocuments = []SchoolRequestDocumentType{CAC}
 
 type SchoolRequestEntity struct {
 	ID          uuid.UUID
@@ -26,6 +32,11 @@ type SchoolRequestEntity struct {
 	DisplayName string
 	Status      SchoolRequestStatus
 	CreatedAt   time.Time
+}
+
+type SchoolRequestDocumentEntity struct {
+	Type SchoolRequestDocumentType
+	Url  string
 }
 
 func SchoolRequestEntityFromDb(schoolRequest identity_db.SchoolRequest) *SchoolRequestEntity {

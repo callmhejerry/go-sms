@@ -1,0 +1,76 @@
+@gateway = http://localhost:8080/api/v1
+
+### signs up
+# @name chinedu_session
+POST {{gateway}}/auth/signup
+Content-Type: application/json
+
+{
+    "email": "chinedujeremiah2004@gmail.com",
+    "password": "Password@123"
+}
+
+### logs in
+# @name chinedu_session
+POST {{gateway}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "chinedujeremiah2004@gmail.com",
+    "password":"Password@123"
+}
+
+
+### request email verification
+POST {{gateway}}/auth/request-email-verification
+Content-Type: application/json
+Authorization: Bearer {{chinedu_session.response.body.data.token}}
+
+{
+    "email":"chinedujeremiah2004@gmail.com"
+}
+
+### Verify email address
+POST {{gateway}}/auth/verify-email
+Content-Type: application/json
+Authorization: Bearer {{chinedu_session.response.body.data.token}}
+
+{
+    "token": "7B4RJC"
+}
+
+
+### Request password reset
+POST {{gateway}}/auth/password/reset/request
+Content-Type: "application/json"
+
+{"email": "chinedujeremiah2004@gmail.com"}
+
+
+### Reset password
+POST {{gateway}}/auth/password/reset
+Content-Type: "application/json"
+
+{
+    "email": "chinedujeremiah2004@gmail.com",
+    "token": "Y3XP5Me",
+    "new_password": "Password@1234" 
+}
+
+### Logout
+GET {{gateway}}/auth/logout
+Authorization: Bearer {{chinedu_session.response.body.data.token}}
+
+
+
+### CreateSchoolRequest
+# NGIS
+POST {{gateway}}/school/request
+Content-Type: "application/json"
+Authorization: Bearer {{chinedu_session.response.body.data.token}}
+
+{
+    "slug": "ngis",
+    "legal_name" : "Nigeria Ghana International School",
+    "display_name": "Nigeria Ghana International School"
+}

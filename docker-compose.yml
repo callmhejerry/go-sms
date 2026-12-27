@@ -24,6 +24,15 @@ services:
       timeout: 30s
       retries: 15
 
+  redis:
+    image: redis:8.12.0-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 15
   mailpit:
     image: axllent/mailpit
     restart: unless-stopped

@@ -25,10 +25,8 @@ const (
 type Session struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SessionToken  string                 `protobuf:"bytes,1,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	UserEmail     string                 `protobuf:"bytes,3,opt,name=user_email,json=userEmail,proto3" json:"user_email,omitempty"`
-	EmailVerified bool                   `protobuf:"varint,4,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	User          *User                  `protobuf:"bytes,3,opt,name=user,proto3" json:"user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -70,32 +68,322 @@ func (x *Session) GetSessionToken() string {
 	return ""
 }
 
-func (x *Session) GetUserId() string {
+func (x *Session) GetExpiresAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.UserId
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *Session) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type User struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	EmailVerified bool                   `protobuf:"varint,3,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *User) Reset() {
+	*x = User{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *User) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*User) ProtoMessage() {}
+
+func (x *User) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use User.ProtoReflect.Descriptor instead.
+func (*User) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *User) GetId() string {
+	if x != nil {
+		return x.Id
 	}
 	return ""
 }
 
-func (x *Session) GetUserEmail() string {
+func (x *User) GetEmail() string {
 	if x != nil {
-		return x.UserEmail
+		return x.Email
 	}
 	return ""
 }
 
-func (x *Session) GetEmailVerified() bool {
+func (x *User) GetEmailVerified() bool {
 	if x != nil {
 		return x.EmailVerified
 	}
 	return false
 }
 
-func (x *Session) GetExpiresAt() *timestamppb.Timestamp {
+func (x *User) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
-		return x.ExpiresAt
+		return x.CreatedAt
 	}
 	return nil
+}
+
+type PasswordResetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasswordResetRequest) Reset() {
+	*x = PasswordResetRequest{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasswordResetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasswordResetRequest) ProtoMessage() {}
+
+func (x *PasswordResetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasswordResetRequest.ProtoReflect.Descriptor instead.
+func (*PasswordResetRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *PasswordResetRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type PasswordResetResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PasswordResetResponse) Reset() {
+	*x = PasswordResetResponse{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PasswordResetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PasswordResetResponse) ProtoMessage() {}
+
+func (x *PasswordResetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PasswordResetResponse.ProtoReflect.Descriptor instead.
+func (*PasswordResetResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *PasswordResetResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type ResetPasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Token         string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	NewPassword   string                 `protobuf:"bytes,3,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordRequest) Reset() {
+	*x = ResetPasswordRequest{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordRequest) ProtoMessage() {}
+
+func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ResetPasswordRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type ResetPasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordResponse) Reset() {
+	*x = ResetPasswordResponse{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordResponse) ProtoMessage() {}
+
+func (x *ResetPasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordResponse.ProtoReflect.Descriptor instead.
+func (*ResetPasswordResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ResetPasswordResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type LogoutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionToken  string                 `protobuf:"bytes,1,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutRequest) Reset() {
+	*x = LogoutRequest{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutRequest) ProtoMessage() {}
+
+func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutRequest.ProtoReflect.Descriptor instead.
+func (*LogoutRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *LogoutRequest) GetSessionToken() string {
+	if x != nil {
+		return x.SessionToken
+	}
+	return ""
 }
 
 type SignUpRequest struct {
@@ -108,7 +396,7 @@ type SignUpRequest struct {
 
 func (x *SignUpRequest) Reset() {
 	*x = SignUpRequest{}
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[1]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -120,7 +408,7 @@ func (x *SignUpRequest) String() string {
 func (*SignUpRequest) ProtoMessage() {}
 
 func (x *SignUpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[1]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -133,7 +421,7 @@ func (x *SignUpRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignUpRequest.ProtoReflect.Descriptor instead.
 func (*SignUpRequest) Descriptor() ([]byte, []int) {
-	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{1}
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SignUpRequest) GetEmail() string {
@@ -150,6 +438,314 @@ func (x *SignUpRequest) GetPassword() string {
 	return ""
 }
 
+type EmailVerificationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EmailVerificationRequest) Reset() {
+	*x = EmailVerificationRequest{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EmailVerificationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EmailVerificationRequest) ProtoMessage() {}
+
+func (x *EmailVerificationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EmailVerificationRequest.ProtoReflect.Descriptor instead.
+func (*EmailVerificationRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *EmailVerificationRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type EmailVerificationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EmailVerificationResponse) Reset() {
+	*x = EmailVerificationResponse{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EmailVerificationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EmailVerificationResponse) ProtoMessage() {}
+
+func (x *EmailVerificationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EmailVerificationResponse.ProtoReflect.Descriptor instead.
+func (*EmailVerificationResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *EmailVerificationResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type LookupSessionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionToken  string                 `protobuf:"bytes,1,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LookupSessionRequest) Reset() {
+	*x = LookupSessionRequest{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LookupSessionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LookupSessionRequest) ProtoMessage() {}
+
+func (x *LookupSessionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LookupSessionRequest.ProtoReflect.Descriptor instead.
+func (*LookupSessionRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *LookupSessionRequest) GetSessionToken() string {
+	if x != nil {
+		return x.SessionToken
+	}
+	return ""
+}
+
+type VerifyEmailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyEmailRequest) Reset() {
+	*x = VerifyEmailRequest{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyEmailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyEmailRequest) ProtoMessage() {}
+
+func (x *VerifyEmailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyEmailRequest.ProtoReflect.Descriptor instead.
+func (*VerifyEmailRequest) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *VerifyEmailRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *VerifyEmailRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type LogoutResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutResponse) Reset() {
+	*x = LogoutResponse{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutResponse) ProtoMessage() {}
+
+func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutResponse.ProtoReflect.Descriptor instead.
+func (*LogoutResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{12}
+}
+
+type LookupSessionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LookupSessionResponse) Reset() {
+	*x = LookupSessionResponse{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LookupSessionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LookupSessionResponse) ProtoMessage() {}
+
+func (x *LookupSessionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LookupSessionResponse.ProtoReflect.Descriptor instead.
+func (*LookupSessionResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *LookupSessionResponse) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
+type VerifyEmailResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyEmailResponse) Reset() {
+	*x = VerifyEmailResponse{}
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyEmailResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyEmailResponse) ProtoMessage() {}
+
+func (x *VerifyEmailResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyEmailResponse.ProtoReflect.Descriptor instead.
+func (*VerifyEmailResponse) Descriptor() ([]byte, []int) {
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *VerifyEmailResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 type SignUpResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
@@ -159,7 +755,7 @@ type SignUpResponse struct {
 
 func (x *SignUpResponse) Reset() {
 	*x = SignUpResponse{}
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[2]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -171,7 +767,7 @@ func (x *SignUpResponse) String() string {
 func (*SignUpResponse) ProtoMessage() {}
 
 func (x *SignUpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[2]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -184,7 +780,7 @@ func (x *SignUpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignUpResponse.ProtoReflect.Descriptor instead.
 func (*SignUpResponse) Descriptor() ([]byte, []int) {
-	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{2}
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SignUpResponse) GetSession() *Session {
@@ -204,7 +800,7 @@ type LoginRequest struct {
 
 func (x *LoginRequest) Reset() {
 	*x = LoginRequest{}
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[3]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -216,7 +812,7 @@ func (x *LoginRequest) String() string {
 func (*LoginRequest) ProtoMessage() {}
 
 func (x *LoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[3]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -229,7 +825,7 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
 func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{3}
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *LoginRequest) GetEmail() string {
@@ -255,7 +851,7 @@ type LoginResponse struct {
 
 func (x *LoginResponse) Reset() {
 	*x = LoginResponse{}
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[4]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -267,7 +863,7 @@ func (x *LoginResponse) String() string {
 func (*LoginResponse) ProtoMessage() {}
 
 func (x *LoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[4]
+	mi := &file_go_sms_identity_v1_auth_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -280,7 +876,7 @@ func (x *LoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginResponse.ProtoReflect.Descriptor instead.
 func (*LoginResponse) Descriptor() ([]byte, []int) {
-	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{4}
+	return file_go_sms_identity_v1_auth_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *LoginResponse) GetSession() *Session {
@@ -294,28 +890,63 @@ var File_go_sms_identity_v1_auth_proto protoreflect.FileDescriptor
 
 const file_go_sms_identity_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x1dgo_sms/identity/v1/auth.proto\x12\x12go_sms.identity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x01\n" +
+	"\x1dgo_sms/identity/v1/auth.proto\x12\x12go_sms.identity.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x97\x01\n" +
 	"\aSession\x12#\n" +
-	"\rsession_token\x18\x01 \x01(\tR\fsessionToken\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1d\n" +
+	"\rsession_token\x18\x01 \x01(\tR\fsessionToken\x129\n" +
 	"\n" +
-	"user_email\x18\x03 \x01(\tR\tuserEmail\x12%\n" +
-	"\x0eemail_verified\x18\x04 \x01(\bR\remailVerified\x129\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12,\n" +
+	"\x04user\x18\x03 \x01(\v2\x18.go_sms.identity.v1.UserR\x04user\"\x8e\x01\n" +
+	"\x04User\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12%\n" +
+	"\x0eemail_verified\x18\x03 \x01(\bR\remailVerified\x129\n" +
 	"\n" +
-	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"A\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\",\n" +
+	"\x14PasswordResetRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"1\n" +
+	"\x15PasswordResetResponse\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"e\n" +
+	"\x14ResetPasswordRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x14\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\x12!\n" +
+	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\"1\n" +
+	"\x15ResetPasswordResponse\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"4\n" +
+	"\rLogoutRequest\x12#\n" +
+	"\rsession_token\x18\x01 \x01(\tR\fsessionToken\"A\n" +
 	"\rSignUpRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"G\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"0\n" +
+	"\x18EmailVerificationRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"5\n" +
+	"\x19EmailVerificationResponse\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\";\n" +
+	"\x14LookupSessionRequest\x12#\n" +
+	"\rsession_token\x18\x01 \x01(\tR\fsessionToken\"C\n" +
+	"\x12VerifyEmailRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x10\n" +
+	"\x0eLogoutResponse\"N\n" +
+	"\x15LookupSessionResponse\x125\n" +
+	"\asession\x18\x01 \x01(\v2\x1b.go_sms.identity.v1.SessionR\asession\"C\n" +
+	"\x13VerifyEmailResponse\x12,\n" +
+	"\x04user\x18\x01 \x01(\v2\x18.go_sms.identity.v1.UserR\x04user\"G\n" +
 	"\x0eSignUpResponse\x125\n" +
 	"\asession\x18\x01 \x01(\v2\x1b.go_sms.identity.v1.SessionR\asession\"@\n" +
 	"\fLoginRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\"F\n" +
 	"\rLoginResponse\x125\n" +
-	"\asession\x18\x01 \x01(\v2\x1b.go_sms.identity.v1.SessionR\asession2\xac\x01\n" +
+	"\asession\x18\x01 \x01(\v2\x1b.go_sms.identity.v1.SessionR\asession2\x81\x06\n" +
 	"\vAuthService\x12O\n" +
 	"\x06SignUp\x12!.go_sms.identity.v1.SignUpRequest\x1a\".go_sms.identity.v1.SignUpResponse\x12L\n" +
-	"\x05Login\x12 .go_sms.identity.v1.LoginRequest\x1a!.go_sms.identity.v1.LoginResponseB\xcb\x01\n" +
+	"\x05Login\x12 .go_sms.identity.v1.LoginRequest\x1a!.go_sms.identity.v1.LoginResponse\x12p\n" +
+	"\x11EmailVerification\x12,.go_sms.identity.v1.EmailVerificationRequest\x1a-.go_sms.identity.v1.EmailVerificationResponse\x12^\n" +
+	"\vVerifyEmail\x12&.go_sms.identity.v1.VerifyEmailRequest\x1a'.go_sms.identity.v1.VerifyEmailResponse\x12d\n" +
+	"\rLookupSession\x12(.go_sms.identity.v1.LookupSessionRequest\x1a).go_sms.identity.v1.LookupSessionResponse\x12d\n" +
+	"\rPasswordReset\x12(.go_sms.identity.v1.PasswordResetRequest\x1a).go_sms.identity.v1.PasswordResetResponse\x12d\n" +
+	"\rResetPassword\x12(.go_sms.identity.v1.ResetPasswordRequest\x1a).go_sms.identity.v1.ResetPasswordResponse\x12O\n" +
+	"\x06Logout\x12!.go_sms.identity.v1.LogoutRequest\x1a\".go_sms.identity.v1.LogoutResponseB\xcb\x01\n" +
 	"\x16com.go_sms.identity.v1B\tAuthProtoP\x01Z@github.com/callmhejerry/go-sms/gen/go_sms/identity/v1;identityv1\xa2\x02\x03GIX\xaa\x02\x11GoSms.Identity.V1\xca\x02\x11GoSms\\Identity\\V1\xe2\x02\x1dGoSms\\Identity\\V1\\GPBMetadata\xea\x02\x13GoSms::Identity::V1b\x06proto3"
 
 var (
@@ -330,28 +961,57 @@ func file_go_sms_identity_v1_auth_proto_rawDescGZIP() []byte {
 	return file_go_sms_identity_v1_auth_proto_rawDescData
 }
 
-var file_go_sms_identity_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_go_sms_identity_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_go_sms_identity_v1_auth_proto_goTypes = []any{
-	(*Session)(nil),               // 0: go_sms.identity.v1.Session
-	(*SignUpRequest)(nil),         // 1: go_sms.identity.v1.SignUpRequest
-	(*SignUpResponse)(nil),        // 2: go_sms.identity.v1.SignUpResponse
-	(*LoginRequest)(nil),          // 3: go_sms.identity.v1.LoginRequest
-	(*LoginResponse)(nil),         // 4: go_sms.identity.v1.LoginResponse
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*Session)(nil),                   // 0: go_sms.identity.v1.Session
+	(*User)(nil),                      // 1: go_sms.identity.v1.User
+	(*PasswordResetRequest)(nil),      // 2: go_sms.identity.v1.PasswordResetRequest
+	(*PasswordResetResponse)(nil),     // 3: go_sms.identity.v1.PasswordResetResponse
+	(*ResetPasswordRequest)(nil),      // 4: go_sms.identity.v1.ResetPasswordRequest
+	(*ResetPasswordResponse)(nil),     // 5: go_sms.identity.v1.ResetPasswordResponse
+	(*LogoutRequest)(nil),             // 6: go_sms.identity.v1.LogoutRequest
+	(*SignUpRequest)(nil),             // 7: go_sms.identity.v1.SignUpRequest
+	(*EmailVerificationRequest)(nil),  // 8: go_sms.identity.v1.EmailVerificationRequest
+	(*EmailVerificationResponse)(nil), // 9: go_sms.identity.v1.EmailVerificationResponse
+	(*LookupSessionRequest)(nil),      // 10: go_sms.identity.v1.LookupSessionRequest
+	(*VerifyEmailRequest)(nil),        // 11: go_sms.identity.v1.VerifyEmailRequest
+	(*LogoutResponse)(nil),            // 12: go_sms.identity.v1.LogoutResponse
+	(*LookupSessionResponse)(nil),     // 13: go_sms.identity.v1.LookupSessionResponse
+	(*VerifyEmailResponse)(nil),       // 14: go_sms.identity.v1.VerifyEmailResponse
+	(*SignUpResponse)(nil),            // 15: go_sms.identity.v1.SignUpResponse
+	(*LoginRequest)(nil),              // 16: go_sms.identity.v1.LoginRequest
+	(*LoginResponse)(nil),             // 17: go_sms.identity.v1.LoginResponse
+	(*timestamppb.Timestamp)(nil),     // 18: google.protobuf.Timestamp
 }
 var file_go_sms_identity_v1_auth_proto_depIdxs = []int32{
-	5, // 0: go_sms.identity.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
-	0, // 1: go_sms.identity.v1.SignUpResponse.session:type_name -> go_sms.identity.v1.Session
-	0, // 2: go_sms.identity.v1.LoginResponse.session:type_name -> go_sms.identity.v1.Session
-	1, // 3: go_sms.identity.v1.AuthService.SignUp:input_type -> go_sms.identity.v1.SignUpRequest
-	3, // 4: go_sms.identity.v1.AuthService.Login:input_type -> go_sms.identity.v1.LoginRequest
-	2, // 5: go_sms.identity.v1.AuthService.SignUp:output_type -> go_sms.identity.v1.SignUpResponse
-	4, // 6: go_sms.identity.v1.AuthService.Login:output_type -> go_sms.identity.v1.LoginResponse
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	18, // 0: go_sms.identity.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
+	1,  // 1: go_sms.identity.v1.Session.user:type_name -> go_sms.identity.v1.User
+	18, // 2: go_sms.identity.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: go_sms.identity.v1.LookupSessionResponse.session:type_name -> go_sms.identity.v1.Session
+	1,  // 4: go_sms.identity.v1.VerifyEmailResponse.user:type_name -> go_sms.identity.v1.User
+	0,  // 5: go_sms.identity.v1.SignUpResponse.session:type_name -> go_sms.identity.v1.Session
+	0,  // 6: go_sms.identity.v1.LoginResponse.session:type_name -> go_sms.identity.v1.Session
+	7,  // 7: go_sms.identity.v1.AuthService.SignUp:input_type -> go_sms.identity.v1.SignUpRequest
+	16, // 8: go_sms.identity.v1.AuthService.Login:input_type -> go_sms.identity.v1.LoginRequest
+	8,  // 9: go_sms.identity.v1.AuthService.EmailVerification:input_type -> go_sms.identity.v1.EmailVerificationRequest
+	11, // 10: go_sms.identity.v1.AuthService.VerifyEmail:input_type -> go_sms.identity.v1.VerifyEmailRequest
+	10, // 11: go_sms.identity.v1.AuthService.LookupSession:input_type -> go_sms.identity.v1.LookupSessionRequest
+	2,  // 12: go_sms.identity.v1.AuthService.PasswordReset:input_type -> go_sms.identity.v1.PasswordResetRequest
+	4,  // 13: go_sms.identity.v1.AuthService.ResetPassword:input_type -> go_sms.identity.v1.ResetPasswordRequest
+	6,  // 14: go_sms.identity.v1.AuthService.Logout:input_type -> go_sms.identity.v1.LogoutRequest
+	15, // 15: go_sms.identity.v1.AuthService.SignUp:output_type -> go_sms.identity.v1.SignUpResponse
+	17, // 16: go_sms.identity.v1.AuthService.Login:output_type -> go_sms.identity.v1.LoginResponse
+	9,  // 17: go_sms.identity.v1.AuthService.EmailVerification:output_type -> go_sms.identity.v1.EmailVerificationResponse
+	14, // 18: go_sms.identity.v1.AuthService.VerifyEmail:output_type -> go_sms.identity.v1.VerifyEmailResponse
+	13, // 19: go_sms.identity.v1.AuthService.LookupSession:output_type -> go_sms.identity.v1.LookupSessionResponse
+	3,  // 20: go_sms.identity.v1.AuthService.PasswordReset:output_type -> go_sms.identity.v1.PasswordResetResponse
+	5,  // 21: go_sms.identity.v1.AuthService.ResetPassword:output_type -> go_sms.identity.v1.ResetPasswordResponse
+	12, // 22: go_sms.identity.v1.AuthService.Logout:output_type -> go_sms.identity.v1.LogoutResponse
+	15, // [15:23] is the sub-list for method output_type
+	7,  // [7:15] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_go_sms_identity_v1_auth_proto_init() }
@@ -365,7 +1025,7 @@ func file_go_sms_identity_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_go_sms_identity_v1_auth_proto_rawDesc), len(file_go_sms_identity_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

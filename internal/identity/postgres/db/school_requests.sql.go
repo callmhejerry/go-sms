@@ -11,14 +11,41 @@ import (
 	"uuid"
 )
 
+const changeSchoolRequestStatus = `-- name: ChangeSchoolRequestStatus :one
+UPDATE school_requests 
+SET 
+    status = $2
+WHERE id = $1
+RETURNING id, created_by, legal_name, display_name, slug, status, created_at
+`
+
+type ChangeSchoolRequestStatusParams struct {
+	ID     uuid.UUID
+	Status string
+}
+
+func (q *Queries) ChangeSchoolRequestStatus(ctx context.Context, arg ChangeSchoolRequestStatusParams) (SchoolRequest, error) {
+	row := q.db.QueryRow(ctx, changeSchoolRequestStatus, arg.ID, arg.Status)
+	var i SchoolRequest
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedBy,
+		&i.LegalName,
+		&i.DisplayName,
+		&i.Slug,
+		&i.Status,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const createSchoolRequest = `-- name: CreateSchoolRequest :one
-INSERT INTO school_requests(id, legal_name, display_name, slug, status, created_by)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO school_requests(legal_name, display_name, slug, status, created_by)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING id, created_by, legal_name, display_name, slug, status, created_at
 `
 
 type CreateSchoolRequestParams struct {
-	ID          uuid.UUID
 	LegalName   string
 	DisplayName string
 	Slug        string
@@ -28,7 +55,6 @@ type CreateSchoolRequestParams struct {
 
 func (q *Queries) CreateSchoolRequest(ctx context.Context, arg CreateSchoolRequestParams) (SchoolRequest, error) {
 	row := q.db.QueryRow(ctx, createSchoolRequest,
-		arg.ID,
 		arg.LegalName,
 		arg.DisplayName,
 		arg.Slug,
@@ -46,4 +72,69 @@ func (q *Queries) CreateSchoolRequest(ctx context.Context, arg CreateSchoolReque
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const createSchoolRequestDocument = `-- name: CreateSchoolRequestDocument :one
+INSERT INTO school_request_documents(
+    request_id, type, url
+)
+VALUES ($1, $2, $3)
+ON CONFLICT (request_id, type) DO UPDATE
+SET
+    url = excluded.url,
+    updated_at = now()
+RETURNING id, request_id, type, url, created_at, updated_at
+`
+
+type CreateSchoolRequestDocumentParams struct {
+	RequestID uuid.UUID
+	Type      string
+	Url       string
+}
+
+func (q *Queries) CreateSchoolRequestDocument(ctx context.Context, arg CreateSchoolRequestDocumentParams) (SchoolRequestDocument, error) {
+	row := q.db.QueryRow(ctx, createSchoolRequestDocument, arg.RequestID, arg.Type, arg.Url)
+	var i SchoolRequestDocument
+	err := row.Scan(
+		&i.ID,
+		&i.RequestID,
+		&i.Type,
+		&i.Url,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const listSchoolRequest = `-- name: ListSchoolRequest :many
+SELECT id, created_by, legal_name, display_name, slug, status, created_at FROM school_requests
+WHERE created_by = $1
+`
+
+func (q *Queries) ListSchoolRequest(ctx context.Context, createdBy uuid.UUID) ([]SchoolRequest, error) {
+	rows, err := q.db.Query(ctx, listSchoolRequest, createdBy)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SchoolRequest
+	for rows.Next() {
+		var i SchoolRequest
+		if err := rows.Scan(
+			&i.ID,
+			&i.CreatedBy,
+			&i.LegalName,
+			&i.DisplayName,
+			&i.Slug,
+			&i.Status,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

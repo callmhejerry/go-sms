@@ -7,20 +7,77 @@ import "google/protobuf/timestamp.proto";
 service AuthService{
     rpc SignUp(SignUpRequest)returns  (SignUpResponse);
     rpc Login(LoginRequest) returns (LoginResponse);
+    rpc EmailVerification(EmailVerificationRequest) returns (EmailVerificationResponse);
+    rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
+    rpc LookupSession(LookupSessionRequest) returns (LookupSessionResponse);
+    rpc PasswordReset(PasswordResetRequest) returns (PasswordResetResponse);
+    rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+    rpc Logout(LogoutRequest) returns (LogoutResponse);
 }
 
 
 message Session {
     string session_token = 1;
-    string user_id = 2;
-    string user_email = 3;
-    bool email_verified = 4;
-    google.protobuf.Timestamp expires_at = 5;
+    google.protobuf.Timestamp expires_at = 2;
+    User user = 3;
+}
+
+message User{
+    string id  = 1;
+    string email = 2;
+    bool email_verified = 3;
+    google.protobuf.Timestamp created_at = 4;
+}
+
+
+message PasswordResetRequest{
+    string email = 1;
+}
+
+message PasswordResetResponse{
+    string message = 1;
+}
+
+message ResetPasswordRequest{
+    string email = 1;
+    string token = 2;
+    string new_password = 3;
+}
+
+message ResetPasswordResponse{
+    string message = 1;
+}
+
+message LogoutRequest{
+    string session_token = 1;
 }
 
 message SignUpRequest{
     string email = 1;
     string password = 2;
+}
+message EmailVerificationRequest{
+    string email = 1;
+}
+message EmailVerificationResponse{
+    string message = 1;
+}
+message LookupSessionRequest {
+    string session_token = 1;
+}
+
+message VerifyEmailRequest {
+    string token = 1;
+    string user_id = 2;
+}
+
+message LogoutResponse {}
+
+message LookupSessionResponse {
+    Session session = 1;
+}
+message VerifyEmailResponse{
+    User user = 1;
 }
 
 message SignUpResponse{

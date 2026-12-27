@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -34,51 +35,102 @@ func loggingInterceptor(logger *slog.Logger) connect.UnaryInterceptorFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 			start := time.Now()
 			response, err := next(ctx, req)
+			code, failed := classifyError(err)
 
 			attr := []any{
-				slog.Any("procedure", req.Spec().Procedure),
-				slog.Duration("duration", time.Since(start)),
+				slog.String("procedure", req.Spec().Procedure),
+				slog.String("code", code),
+				slog.Duration("duration", time.Duration(time.Since(start).Milliseconds())),
 				slog.String("request_id", httpx.RequestIDFromCtx(ctx)),
 			}
-			switch {
-			case err != nil:
-				if appErr, ok := errors.AsType[*app_error.AppError](err); ok {
-					attr = append(attr, slog.Int("code", appErr.Status))
-				}
+
+			if failed {
+				attr = append(attr, "err", err.Error())
 				logger.ErrorContext(ctx, "rpc failed", attr...)
-			case !req.Spec().IsClient:
-				attr = append(attr, slog.Int("code", 200))
-				logger.InfoContext(ctx, "rpc", attr...)
+			} else {
+				if !req.Spec().IsClient {
+					logger.InfoContext(ctx, "rpc", attr...)
+				}
 			}
 			return response, err
 		}
 	}
 }
 
-func errorChecker() connect.UnaryInterceptorFunc {
-	return func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, request connect.AnyRequest) (connect.AnyResponse, error) {
-			response, err := next(ctx, request)
-			if err == nil {
-				return response, err
-			}
-			if apperr, ok := errors.AsType[*app_error.AppError](err); ok {
-				return response, apperr
-			}
-			return response, app_error.Internal(err)
-		}
+func classifyError(err error) (string, bool) {
+	if err == nil {
+		return "ok", false
+	}
+
+	var appErr *app_error.AppError
+
+	switch {
+	case errors.As(err, &appErr):
+		return app_error.ErrorCodeToConnectCode[appErr.Code].String(), true
+	case errors.Is(err, context.DeadlineExceeded):
+		return connect.CodeDeadlineExceeded.String(), true
+	case errors.Is(err, context.Canceled):
+		return "request cancelled", false
+	default:
+		return "", false
 	}
 }
 
-func recover(logger *slog.Logger) connect.HandlerOption {
+type stackTrace struct {
+	lines []string
+}
+
+func (s stackTrace) LogValue() slog.Value {
+	return slog.AnyValue(s.lines)
+}
+
+// CaptureStack grabs the current stack trace and strips the top internal frames.
+func captureStack(skipFrames int) slog.LogValuer {
+	raw := strings.ReplaceAll(string(debug.Stack()), "\t", "  ")
+	lines := strings.Split(strings.TrimSpace(raw), "\n")
+
+	// Each stack frame takes 2 lines (function name + file:line), plus 1 header line.
+	cut := 1 + (skipFrames * 2)
+	if len(lines) > cut {
+		lines = append(lines[:1], lines[cut:]...)
+	}
+	return stackTrace{lines: lines}
+}
+
+func recoverInterceptor(logger *slog.Logger, serviceName string) connect.HandlerOption {
 	return connect.WithRecover(func(ctx context.Context, s connect.Spec, h http.Header, a any) error {
 		logger.ErrorContext(
 			ctx, "panic",
 			"procedure", s.Procedure,
 			"request_id", httpx.RequestIDFromCtx(ctx),
-			"stack", string(debug.Stack()),
+			slog.Any("stack", captureStack(2)),
 			"err", fmt.Sprint(a),
 		)
-		return app_error.Internal(nil)
+		return app_error.Internal(a.(error), serviceName)
 	})
+}
+
+func deadlineInterceptor(duration time.Duration) connect.UnaryInterceptorFunc {
+	return func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, request connect.AnyRequest) (connect.AnyResponse, error) {
+			deadlineContext, cancel := context.WithTimeout(ctx, duration)
+			defer cancel()
+			return next(deadlineContext, request)
+		}
+	}
+}
+
+func errorConverterInterceptor() connect.UnaryInterceptorFunc {
+	return func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, request connect.AnyRequest) (connect.AnyResponse, error) {
+			response, err := next(ctx, request)
+			if err == nil {
+				return response, nil
+			}
+			if request.Spec().IsClient {
+				return response, app_error.FromConnectError(err)
+			}
+			return response, app_error.ToConnectError(ctx, err)
+		}
+	}
 }

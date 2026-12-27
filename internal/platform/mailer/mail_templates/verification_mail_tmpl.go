@@ -8,6 +8,7 @@ type VerificationEmailData struct {
 	Code          string
 	ExpiresIn     string // e.g., "15 minutes"
 	SupportEmail  string
+	Purpose       string
 }
 
 var VerificationTmpl = template.Must(template.New("verification").Parse(`<!DOCTYPE html>
@@ -33,7 +34,7 @@ var VerificationTmpl = template.Must(template.New("verification").Parse(`<!DOCTY
                 Hi{{if .RecipientName}} {{.RecipientName}}{{end}},
               </p>
               <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#374151;">
-                Use the verification code below to confirm your email address. This code expires in <strong>{{.ExpiresIn}}</strong>.
+                Use the verification code below to {{.Purpose}}. This code expires in <strong>{{.ExpiresIn}}</strong>.
               </p>
 
               <div style="margin:24px 0;padding:18px;text-align:center;background:#f9fafb;border:1px dashed #d1d5db;border-radius:8px;">
