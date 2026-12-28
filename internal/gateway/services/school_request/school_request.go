@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	identityv1 "github.com/callmhejerry/go-sms/gen/go_sms/identity/v1"
 	"github.com/callmhejerry/go-sms/gen/go_sms/identity/v1/identityv1connect"
@@ -36,8 +37,8 @@ func (s *SchoolRequestHandler) Mount(api *http.ServeMux) {
 	api.Handle("/v1/school/", http.StripPrefix("/v1/school", schoolRequestV1))
 
 	schoolRequestV1.HandleFunc("POST /request", s.CreateSchoolRequest)
-	schoolRequestV1.HandleFunc("POST /request/{id}/submit", s.SubmitSchoolRequestDocument)
-	schoolRequestV1.HandleFunc("POST /request/{id}/document/upload", s.UploadSchoolDocument)
+	schoolRequestV1.HandleFunc("POST /request/{id}/submit", s.SubmitSchoolRequest)
+	schoolRequestV1.HandleFunc("POST /request/{id}/documents", s.UploadSchoolDocument)
 }
 
 func (s *SchoolRequestHandler) CreateSchoolRequest(
@@ -46,6 +47,7 @@ func (s *SchoolRequestHandler) CreateSchoolRequest(
 ) {
 	user := middleware.UserFromCtx(r.Context())
 	if user == nil {
+		httpx.RespondWithError(w, r, app_error.Unauthorized())
 		return
 	}
 
@@ -71,10 +73,12 @@ func (s *SchoolRequestHandler) CreateSchoolRequest(
 		Slug:        response.School.GetSlug(),
 		DisplayName: response.School.GetDisplayName(),
 		LegalName:   response.School.GetLegalName(),
+		Status:      response.School.GetStatus(),
+		CreatedAt:   response.School.GetCreatedAt().AsTime().Format(time.RFC3339),
 	})
 }
 
-func (s *SchoolRequestHandler) SubmitSchoolRequestDocument(
+func (s *SchoolRequestHandler) SubmitSchoolRequest(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
@@ -82,39 +86,29 @@ func (s *SchoolRequestHandler) SubmitSchoolRequestDocument(
 	if user == nil {
 		return
 	}
-
-	var request schoolrequestdto.SchoolRequestDocuments
-	if err := httpx.DecodeRequestBody(w, r, &request); err != nil {
-		httpx.RespondWithError(w, r, err)
-		return
-	}
-
-	requestId := r.PathValue("id")
-	if requestId == "" {
+	requestID := r.PathValue("id")
+	if requestID == "" {
 		errMsg := "request id is missing"
 		httpx.RespondWithError(w, r, app_error.BadRequest(errors.New(errMsg), errMsg))
 		return
 	}
 
-	documents := make([]*identityv1.SchoolDocument, 0, len(request.Documents))
-
-	for _, reqDoc := range request.Documents {
-		documents = append(documents, &identityv1.SchoolDocument{
-			Type: reqDoc.Type,
-			Url:  reqDoc.Url,
-		})
-	}
-
-	_, err := s.client.SubmitSchoolDocument(r.Context(), &identityv1.SubmitSchoolDocumentRequest{
-		RequestId: requestId,
-		Documents: documents,
+	response, err := s.client.SubmitSchoolRequest(r.Context(), &identityv1.SubmitSchoolRequestRequest{
+		RequestId: requestID,
 	})
 	if err != nil {
 		httpx.RespondWithError(w, r, err)
 		return
 	}
 
-	httpx.Respond(w, http.StatusNoContent, map[string]string{})
+	httpx.Respond(w, http.StatusOK, schoolrequestdto.SchoolRequestResponse{
+		ID:          response.School.Id,
+		Slug:        response.School.GetSlug(),
+		DisplayName: response.School.GetDisplayName(),
+		LegalName:   response.School.GetLegalName(),
+		Status:      response.School.GetStatus(),
+		CreatedAt:   response.School.GetCreatedAt().AsTime().Format(time.RFC3339),
+	})
 }
 
 func (s *SchoolRequestHandler) UploadSchoolDocument(
@@ -133,18 +127,34 @@ func (s *SchoolRequestHandler) UploadSchoolDocument(
 		return
 	}
 
-	url, err := s.uploadService.UploadFile(r, 2<<20, []string{}, func(fileExt string) string {
-		buf := make([]byte, 32)
-		rand.Read(buf)
+	buf := make([]byte, 32)
+	rand.Read(buf)
+	fileName := base64.RawURLEncoding.EncodeToString(buf)
+	storageKey := fmt.Sprintf("school/%s/%s", requestID, fileName)
 
-		fileName := base64.RawURLEncoding.EncodeToString(buf)
-		return fmt.Sprintf("school/%s/%s.%s", requestID, fileName, fileExt)
-	})
+	result, err := s.uploadService.UploadFile(r, 2<<20, []string{"jpeg", "pdf", "jpg", "png"}, storageKey)
 	if err != nil {
 		httpx.RespondWithError(w, r, err)
 		return
 	}
-	httpx.Respond(w, http.StatusOK, map[string]string{
-		"url": url,
+	docType := r.FormValue("type")
+
+	_, err = s.client.UploadSchoolDocument(r.Context(), &identityv1.UploadSchoolDocumentRequest{
+		Type:            docType,
+		StorageKey:      result.StorageKey,
+		RequestId:       requestID,
+		UserId:          user.ID.String(),
+		StorageProvider: result.StorageProvider,
+		FileName:        result.FileName,
+		SizeBytes:       result.FileSize,
+		ContentType:     result.FileExt,
 	})
+
+	if err != nil {
+		// TODO: IF THIS FAILS , PUT IT IN A QUEUE FOR RETRY
+		s.uploadService.DeleteFile(r.Context(), result.StorageKey, result.FileExt)
+		httpx.RespondWithError(w, r, err)
+		return
+	}
+	httpx.Respond(w, http.StatusOK, map[string]string{})
 }

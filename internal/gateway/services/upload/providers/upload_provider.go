@@ -7,7 +7,9 @@ import (
 
 type UploadProvider interface {
 	UploadFile(
-		_ context.Context,
-		file io.Reader, destinationPath string,
+		ctx context.Context,
+		file io.Reader, storageKey string,
 	) (string, error)
+
+	DeleteFile(ctx context.Context, storageKey string) error
 }

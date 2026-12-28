@@ -18,6 +18,7 @@ import (
 	upload_provider "github.com/callmhejerry/go-sms/internal/gateway/services/upload/providers"
 	upload_service "github.com/callmhejerry/go-sms/internal/gateway/services/upload/service"
 	"github.com/callmhejerry/go-sms/internal/platform/app"
+	"github.com/callmhejerry/go-sms/internal/platform/httpx"
 	"github.com/callmhejerry/go-sms/internal/platform/logger"
 	"github.com/callmhejerry/go-sms/internal/platform/rpc"
 
@@ -44,7 +45,7 @@ func main() {
 		fmt.Println(err)
 	}
 	logger := logger.New(env, os.Stdout, slog.LevelInfo, serviceName)
-	loggerMiddleware := middleware.LoggerMiddleware(logger)
+	loggerMiddleware := httpx.LoggerMiddleware(logger)
 	app := app.NewApp(serviceName, fmt.Sprintf("%s:%d", config.HTTPHost, config.HTTPPort), logger)
 
 	authClient := identityv1connect.NewAuthServiceClient(
@@ -64,11 +65,15 @@ func main() {
 	api := http.NewServeMux()
 	protectedApi := http.NewServeMux()
 
-	app.Handle("/api/", http.StripPrefix("/api", loggerMiddleware(api)))
+	app.Handle("/api/", http.StripPrefix("/api", httpx.RequestIDMiddleware(loggerMiddleware(api))))
 	api.Handle("/", identify(protectedApi))
 
 	authHandler.Mount(api, identify)
 	schoolRequestHandler.Mount(protectedApi)
+
+	app.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	}))
 
 	if err := app.Start(ctx); err != nil {
 		logger.Error(serviceName, "err", err.Error())

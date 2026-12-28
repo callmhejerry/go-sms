@@ -7,6 +7,7 @@ package identity_db
 import (
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	"uuid"
 )
 
@@ -28,12 +29,21 @@ type SchoolRequest struct {
 }
 
 type SchoolRequestDocument struct {
-	ID        uuid.UUID
-	RequestID uuid.UUID
-	Type      string
-	Url       string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID              uuid.UUID
+	RequestID       uuid.UUID
+	Type            string
+	UploadedBy      uuid.UUID
+	Status          string
+	StorageKey      string
+	StorageProvider string
+	FileName        string
+	ContentType     string
+	SizeBytes       int64
+	ReviewedAt      *time.Time
+	RejectionReason pgtype.Text
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+	DeletedAt       *time.Time
 }
 
 type Session struct {

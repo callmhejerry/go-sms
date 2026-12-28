@@ -1,6 +1,8 @@
 package upload_service
 
 import (
+	"context"
+	"fmt"
 	"mime"
 	"net/http"
 	"slices"
@@ -24,31 +26,67 @@ func NewUploadService(provider upload_provider.UploadProvider) *UploadService {
 
 var ValidFileType = []string{"jpeg", "jpg", "png", "pdf"}
 
+type UploadFileResult struct {
+	StorageKey      string
+	FileExt         string
+	URL             string
+	StorageProvider string
+	FileName        string
+	FileSize        int64
+}
+
 func (h *UploadService) UploadFile(
 	r *http.Request,
 	maxFileSize int64,
 	validFileTypes []string,
-	filePath func(string) string,
-) (string, error) {
+	storageKey string,
+) (*UploadFileResult, error) {
 	if err := r.ParseMultipartForm(int64(maxFileSize)); err != nil {
-		return "", app_error.NewAppError(app_error.InvalidCode, "FILE_EXCEEDED_MAX_SIZE", "gateway", "file execeeded the maximum size of 2mb", err)
+		return nil, app_error.NewAppError(app_error.InvalidCode, "FILE_EXCEEDED_MAX_SIZE", "gateway", "file execeeded the maximum size of 2mb", err)
 	}
 	file, fileHeader, err := r.FormFile("file")
 	if err != nil {
-		return "", app_error.BadRequest(err, "file is missing")
+		return nil, app_error.BadRequest(err, "file is missing")
 	}
 	defer file.Close()
 
-	mediaType, _, err := mime.ParseMediaType(fileHeader.Filename)
+	mediaType, _, err := mime.ParseMediaType(fileHeader.Header.Get("Content-Type"))
 	if err != nil {
-		return "", app_error.BadRequest(err, "invalid mime type")
+		return nil, app_error.BadRequest(err, "invalid mime type")
 	}
 	fileExt := strings.Split(mediaType, "/")[1]
 	if !slices.Contains(validFileTypes, fileExt) {
-		return "", app_error.BadRequest(err, "invalid file extension. Accepted file extension: "+strings.Join(validFileTypes, ", "))
+		return nil, app_error.BadRequest(err, "invalid file extension. Accepted file extension: "+strings.Join(validFileTypes, ", "))
 	}
 
-	destinationFilePath := filePath(fileExt)
+	destinationFilePath := fmt.Sprintf("%s.%s", storageKey, fileExt)
 
-	return h.provider.UploadFile(r.Context(), file, destinationFilePath)
+	url, err := h.provider.UploadFile(r.Context(), file, destinationFilePath)
+	if err != nil {
+		return nil, err
+	}
+
+	result := UploadFileResult{
+		StorageKey: storageKey,
+		FileExt:    fileExt,
+		URL:        url,
+		FileName:   fileHeader.Filename,
+		FileSize:   fileHeader.Size,
+	}
+
+	switch h.provider.(type) {
+	case *upload_provider.LocalUploadProvider:
+		result.StorageProvider = "local"
+	}
+
+	return &result, nil
+}
+
+func (h *UploadService) DeleteFile(
+	ctx context.Context,
+	storageKey string,
+	fileExt string,
+) error {
+	filePath := fmt.Sprintf("%s.%s", storageKey, fileExt)
+	return h.provider.DeleteFile(ctx, filePath)
 }

@@ -8,6 +8,7 @@ import (
 )
 
 type SchoolRequestStatus string
+type SchoolRequestDocumentStatus string
 type SchoolRequestDocumentType string
 
 const (
@@ -17,6 +18,12 @@ const (
 	CHANGES_REQUIRED SchoolRequestStatus = "CHANGES_REQUIRED" // school's application needs a change
 	REJECTED         SchoolRequestStatus = "REJECTED"         // schools application has been rejected
 	FULFILLED        SchoolRequestStatus = "FULFILLED"        // school has successfully created their profile
+)
+
+const (
+	DOCUMENT_UPLOADED SchoolRequestDocumentStatus = "UPLOADED"
+	DOCUMENT_REJECTED SchoolRequestDocumentStatus = "REJECTED"
+	DOCUMENT_APPROVED SchoolRequestDocumentStatus = "APPROVED"
 )
 
 const (
@@ -32,11 +39,15 @@ type SchoolRequestEntity struct {
 	DisplayName string
 	Status      SchoolRequestStatus
 	CreatedAt   time.Time
+	CreatedBy   uuid.UUID
 }
 
 type SchoolRequestDocumentEntity struct {
-	Type SchoolRequestDocumentType
-	Url  string
+	Type        SchoolRequestDocumentType
+	StorageKey  string
+	FileName    string
+	FileSize    int64
+	ContentType string
 }
 
 func SchoolRequestEntityFromDb(schoolRequest identity_db.SchoolRequest) *SchoolRequestEntity {
@@ -46,5 +57,7 @@ func SchoolRequestEntityFromDb(schoolRequest identity_db.SchoolRequest) *SchoolR
 		Slug:        schoolRequest.Slug,
 		DisplayName: schoolRequest.DisplayName,
 		Status:      SchoolRequestStatus(schoolRequest.Status),
+		CreatedAt:   schoolRequest.CreatedAt,
+		CreatedBy:   schoolRequest.CreatedBy,
 	}
 }

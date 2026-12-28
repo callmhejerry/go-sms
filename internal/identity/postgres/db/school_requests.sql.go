@@ -76,34 +76,129 @@ func (q *Queries) CreateSchoolRequest(ctx context.Context, arg CreateSchoolReque
 
 const createSchoolRequestDocument = `-- name: CreateSchoolRequestDocument :one
 INSERT INTO school_request_documents(
-    request_id, type, url
+    request_id,
+    type, uploaded_by,
+    status, storage_key, storage_provider,
+    file_name, size_bytes, content_type
 )
-VALUES ($1, $2, $3)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 ON CONFLICT (request_id, type) DO UPDATE
 SET
-    url = excluded.url,
+    uploaded_by = excluded.uploaded_by,
+    status = excluded.status,
+    storage_key = excluded.storage_key,
+    storage_provider = excluded.storage_provider,
+    file_name = excluded.file_name,
+    size_bytes = excluded.size_bytes,
+    content_type = excluded.content_type,
     updated_at = now()
-RETURNING id, request_id, type, url, created_at, updated_at
+RETURNING id, request_id, type, uploaded_by, status, storage_key, storage_provider, file_name, content_type, size_bytes, reviewed_at, rejection_reason, created_at, updated_at, deleted_at
 `
 
 type CreateSchoolRequestDocumentParams struct {
-	RequestID uuid.UUID
-	Type      string
-	Url       string
+	RequestID       uuid.UUID
+	Type            string
+	UploadedBy      uuid.UUID
+	Status          string
+	StorageKey      string
+	StorageProvider string
+	FileName        string
+	SizeBytes       int64
+	ContentType     string
 }
 
 func (q *Queries) CreateSchoolRequestDocument(ctx context.Context, arg CreateSchoolRequestDocumentParams) (SchoolRequestDocument, error) {
-	row := q.db.QueryRow(ctx, createSchoolRequestDocument, arg.RequestID, arg.Type, arg.Url)
+	row := q.db.QueryRow(ctx, createSchoolRequestDocument,
+		arg.RequestID,
+		arg.Type,
+		arg.UploadedBy,
+		arg.Status,
+		arg.StorageKey,
+		arg.StorageProvider,
+		arg.FileName,
+		arg.SizeBytes,
+		arg.ContentType,
+	)
 	var i SchoolRequestDocument
 	err := row.Scan(
 		&i.ID,
 		&i.RequestID,
 		&i.Type,
-		&i.Url,
+		&i.UploadedBy,
+		&i.Status,
+		&i.StorageKey,
+		&i.StorageProvider,
+		&i.FileName,
+		&i.ContentType,
+		&i.SizeBytes,
+		&i.ReviewedAt,
+		&i.RejectionReason,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DeletedAt,
 	)
 	return i, err
+}
+
+const getSchoolRequestByID = `-- name: GetSchoolRequestByID :one
+SELECT id, created_by, legal_name, display_name, slug, status, created_at FROM school_requests
+WHERE id = $1
+`
+
+func (q *Queries) GetSchoolRequestByID(ctx context.Context, id uuid.UUID) (SchoolRequest, error) {
+	row := q.db.QueryRow(ctx, getSchoolRequestByID, id)
+	var i SchoolRequest
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedBy,
+		&i.LegalName,
+		&i.DisplayName,
+		&i.Slug,
+		&i.Status,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getSchoolRequestDocuments = `-- name: GetSchoolRequestDocuments :many
+SELECT id, request_id, type, uploaded_by, status, storage_key, storage_provider, file_name, content_type, size_bytes, reviewed_at, rejection_reason, created_at, updated_at, deleted_at FROM school_request_documents
+WHERE request_id = $1
+`
+
+func (q *Queries) GetSchoolRequestDocuments(ctx context.Context, requestID uuid.UUID) ([]SchoolRequestDocument, error) {
+	rows, err := q.db.Query(ctx, getSchoolRequestDocuments, requestID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SchoolRequestDocument
+	for rows.Next() {
+		var i SchoolRequestDocument
+		if err := rows.Scan(
+			&i.ID,
+			&i.RequestID,
+			&i.Type,
+			&i.UploadedBy,
+			&i.Status,
+			&i.StorageKey,
+			&i.StorageProvider,
+			&i.FileName,
+			&i.ContentType,
+			&i.SizeBytes,
+			&i.ReviewedAt,
+			&i.RejectionReason,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DeletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listSchoolRequest = `-- name: ListSchoolRequest :many

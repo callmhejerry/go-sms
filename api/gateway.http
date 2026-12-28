@@ -6,7 +6,7 @@ POST {{gateway}}/auth/signup
 Content-Type: application/json
 
 {
-    "email": "chinedujeremiah2004@gmail.com",
+    "email": "chinedujeremiah2002@gmail.com",
     "password": "Password@123"
 }
 
@@ -16,7 +16,7 @@ POST {{gateway}}/auth/login
 Content-Type: application/json
 
 {
-    "email": "chinedujeremiah2004@gmail.com",
+    "email": "chinedujeremiah2002@gmail.com",
     "password":"Password@123"
 }
 
@@ -27,7 +27,7 @@ Content-Type: application/json
 Authorization: Bearer {{chinedu_session.response.body.data.token}}
 
 {
-    "email":"chinedujeremiah2004@gmail.com"
+    "email":"chinedujeremiah2002@gmail.com"
 }
 
 ### Verify email address
@@ -36,7 +36,7 @@ Content-Type: application/json
 Authorization: Bearer {{chinedu_session.response.body.data.token}}
 
 {
-    "token": "7B4RJC"
+    "token": "JS3WBW"
 }
 
 
@@ -44,7 +44,7 @@ Authorization: Bearer {{chinedu_session.response.body.data.token}}
 POST {{gateway}}/auth/password/reset/request
 Content-Type: "application/json"
 
-{"email": "chinedujeremiah2004@gmail.com"}
+{"email": "chinedujeremiah2002@gmail.com"}
 
 
 ### Reset password
@@ -52,7 +52,7 @@ POST {{gateway}}/auth/password/reset
 Content-Type: "application/json"
 
 {
-    "email": "chinedujeremiah2004@gmail.com",
+    "email": "chinedujeremiah2002@gmail.com",
     "token": "Y3XP5Me",
     "new_password": "Password@1234" 
 }
@@ -64,7 +64,7 @@ Authorization: Bearer {{chinedu_session.response.body.data.token}}
 
 
 ### CreateSchoolRequest
-# NGIS
+# @name NGIS
 POST {{gateway}}/school/request
 Content-Type: "application/json"
 Authorization: Bearer {{chinedu_session.response.body.data.token}}
@@ -74,3 +74,25 @@ Authorization: Bearer {{chinedu_session.response.body.data.token}}
     "legal_name" : "Nigeria Ghana International School",
     "display_name": "Nigeria Ghana International School"
 }
+
+### UploadDocument
+# @name cac_document
+POST {{gateway}}/school/request/{{NGIS.response.body.data.id}}/documents
+Content-Type: multipart/form-data; boundary=MyBoundary
+Authorization: Bearer {{chinedu_session.response.body.data.token}}
+
+--MyBoundary
+Content-Disposition: form-data; name="type"
+
+CAC
+--MyBoundary
+Content-Disposition: form-data; name="file"; filename="cac.pdf"
+Content-Type: application/pdf
+
+< ./files/cac.pdf
+--MyBoundary--
+
+### Submit a school request
+# @name NGIS_Submitted
+POST {{gateway}}/school/request/{{NGIS.response.body.data.id}}/submit
+Authorization: Bearer {{chinedu_session.response.body.data.token}}

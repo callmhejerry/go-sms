@@ -53,25 +53,50 @@ func (c *SchoolRequestGrpcController) CreateSchool(
 	}, nil
 }
 
-func (c *SchoolRequestGrpcController) SubmitSchoolDocument(
+func (c *SchoolRequestGrpcController) SubmitSchoolRequest(
 	ctx context.Context,
-	request *identityv1.SubmitSchoolDocumentRequest,
-) (*identityv1.SubmitSchoolDocumentResponse, error) {
-	parsedRequestID, err := uuid.Parse(request.RequestId)
-	if err != nil || parsedRequestID == uuid.Nil() {
+	request *identityv1.SubmitSchoolRequestRequest,
+) (*identityv1.SubmitSchoolRequestResponse, error) {
+	requestID, err := uuid.Parse(request.RequestId)
+	if err != nil {
 		return nil, app_error.BadRequest(errors.New("invalid request_id"), "invalid request_id")
 	}
-	documents := make([]identity_domain.SchoolRequestDocumentEntity, 0, len(request.Documents))
-
-	for _, doc := range request.Documents {
-		documents = append(documents, identity_domain.SchoolRequestDocumentEntity{
-			Type: identity_domain.SchoolRequestDocumentType(doc.GetType()),
-			Url:  doc.GetUrl(),
-		})
-	}
-	err = c.schoolRequestService.SubmitSchoolRequestDocument(ctx, parsedRequestID, documents)
+	response, err := c.schoolRequestService.SubmitSchoolRequest(ctx, requestID)
 	if err != nil {
 		return nil, err
 	}
-	return &identityv1.SubmitSchoolDocumentResponse{}, nil
+	return &identityv1.SubmitSchoolRequestResponse{
+		School: &identityv1.School{
+			Id:          response.ID.String(),
+			DisplayName: response.DisplayName,
+			LegalName:   response.LegalName,
+			Slug:        response.Slug,
+			CreatedAt:   timestamppb.New(response.CreatedAt),
+			Status:      string(response.Status),
+		},
+	}, nil
+}
+
+func (c *SchoolRequestGrpcController) UploadSchoolDocument(
+	ctx context.Context,
+	request *identityv1.UploadSchoolDocumentRequest,
+) (*identityv1.UploadSchoolDocumentResponse, error) {
+	requestID, err := uuid.Parse(request.RequestId)
+	if err != nil {
+		return nil, app_error.BadRequest(errors.New("invalid request_id"), "invalid request_id")
+	}
+
+	userID, err := uuid.Parse(request.UserId)
+	if err != nil {
+		return nil, app_error.BadRequest(errors.New("invalid user_id"), "invalid user_id")
+	}
+
+	err = c.schoolRequestService.UploadSchoolRequestDocument(ctx, requestID, userID, request.StorageProvider, identity_domain.SchoolRequestDocumentEntity{
+		Type:        identity_domain.SchoolRequestDocumentType(request.Type),
+		FileName:    request.FileName,
+		StorageKey:  request.StorageKey,
+		FileSize:    request.SizeBytes,
+		ContentType: request.ContentType,
+	})
+	return nil, nil
 }

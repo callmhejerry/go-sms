@@ -6,7 +6,8 @@ import "google/protobuf/timestamp.proto";
 
 service SchoolService {
     rpc CreateSchool(CreateSchoolRequest) returns (CreateSchoolResponse);
-    rpc SubmitSchoolDocument(SubmitSchoolDocumentRequest) returns (SubmitSchoolDocumentResponse);
+    rpc SubmitSchoolRequest(SubmitSchoolRequestRequest) returns (SubmitSchoolRequestResponse);
+    rpc UploadSchoolDocument(UploadSchoolDocumentRequest) returns (UploadSchoolDocumentResponse);
 }
 
 
@@ -19,17 +20,26 @@ message School{
     google.protobuf.Timestamp created_at = 6;
 }
 
-message SchoolDocument {
+message UploadSchoolDocumentRequest {
     string type = 1;
-    string url = 2;
+    string storage_key = 2;
+    string request_id = 3;
+    string user_id = 4;
+    string storage_provider = 5;
+    string file_name = 6;
+    int64 size_bytes = 7;
+    string content_type = 8;
 }
 
-message SubmitSchoolDocumentRequest{
+message UploadSchoolDocumentResponse{}
+
+message SubmitSchoolRequestRequest{
     string request_id = 1;
-    repeated SchoolDocument documents = 2;
 }
 
-message SubmitSchoolDocumentResponse {}
+message SubmitSchoolRequestResponse {
+     School school = 1;
+}
 
 message CreateSchoolResponse{
     School school = 1;

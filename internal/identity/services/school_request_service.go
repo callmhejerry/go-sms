@@ -72,18 +72,54 @@ func (s *SchoolRequestService) CreateSchoolRequest(
 	)
 }
 
-func (s *SchoolRequestService) SubmitSchoolRequestDocument(
+func (s *SchoolRequestService) UploadSchoolRequestDocument(
 	ctx context.Context,
 	requestID uuid.UUID,
-	documents []identity_domain.SchoolRequestDocumentEntity,
+	userID uuid.UUID,
+	storageProvider string,
+	document identity_domain.SchoolRequestDocumentEntity,
 ) error {
-	requiredDocs := append([]identity_domain.SchoolRequestDocumentType{}, identity_domain.RequiredDocuments...)
-
-	if len(requiredDocs) != len(documents) {
-		return ErrRequiredDocument
+	schoolRequest, err := s.schoolRequestRepo.GetSchoolRequestById(ctx, requestID)
+	if err != nil {
+		return err
+	}
+	if schoolRequest.CreatedBy != userID {
+		return app_error.NewAppError(app_error.ForbiddenRequestCode, "FORBIDDEN_RESOURCE", "identity", "unauthorized access to resource", nil)
 	}
 
-	return s.schoolRequestRepo.SubmitSchoolRequestDocument(ctx, requestID, documents)
+	if !slices.Contains(identity_domain.RequiredDocuments, document.Type) {
+		return app_error.ValidationError(map[string]string{"type": "Invalid document type"})
+	}
+	return s.schoolRequestRepo.AddSchoolRequestDocument(
+		ctx,
+		requestID, userID, identity_domain.DOCUMENT_UPLOADED,
+		storageProvider, document,
+	)
+}
+
+func (s *SchoolRequestService) SubmitSchoolRequest(
+	ctx context.Context,
+	requestID uuid.UUID,
+) (*identity_domain.SchoolRequestEntity, error) {
+	documents, err := s.schoolRequestRepo.GetSchoolRequestDocuments(ctx, requestID)
+	if err != nil {
+		return nil, err
+	}
+	if len(identity_domain.RequiredDocuments) != len(documents) {
+		return nil, app_error.BadRequest(err, "please submit all required documents")
+	}
+	for _, requiredDoc := range identity_domain.RequiredDocuments {
+		if !slices.ContainsFunc(documents, func(doc identity_domain.SchoolRequestDocumentEntity) bool {
+			return doc.Type == requiredDoc
+		}) {
+			return nil, app_error.BadRequest(err, "please submit all required documents")
+		}
+	}
+	schoolRequest, err := s.schoolRequestRepo.UpdateSchoolRequestStatus(ctx, requestID, string(identity_domain.SUBMITTED))
+	if err != nil {
+		return nil, err
+	}
+	return schoolRequest, nil
 }
 
 func (s *SchoolRequestService) ListSchoolRequests(

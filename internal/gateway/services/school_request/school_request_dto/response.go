@@ -5,4 +5,6 @@ type SchoolRequestResponse struct {
 	Slug        string `json:"slug"`
 	DisplayName string `json:"display_name"`
 	LegalName   string `json:"legal_name"`
+	Status      string `json:"status"`
+	CreatedAt   string `json:"created_at"`
 }

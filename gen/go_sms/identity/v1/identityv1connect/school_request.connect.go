@@ -36,15 +36,19 @@ const (
 	// SchoolServiceCreateSchoolProcedure is the fully-qualified name of the SchoolService's
 	// CreateSchool RPC.
 	SchoolServiceCreateSchoolProcedure = "/go_sms.identity.v1.SchoolService/CreateSchool"
-	// SchoolServiceSubmitSchoolDocumentProcedure is the fully-qualified name of the SchoolService's
-	// SubmitSchoolDocument RPC.
-	SchoolServiceSubmitSchoolDocumentProcedure = "/go_sms.identity.v1.SchoolService/SubmitSchoolDocument"
+	// SchoolServiceSubmitSchoolRequestProcedure is the fully-qualified name of the SchoolService's
+	// SubmitSchoolRequest RPC.
+	SchoolServiceSubmitSchoolRequestProcedure = "/go_sms.identity.v1.SchoolService/SubmitSchoolRequest"
+	// SchoolServiceUploadSchoolDocumentProcedure is the fully-qualified name of the SchoolService's
+	// UploadSchoolDocument RPC.
+	SchoolServiceUploadSchoolDocumentProcedure = "/go_sms.identity.v1.SchoolService/UploadSchoolDocument"
 )
 
 // SchoolServiceClient is a client for the go_sms.identity.v1.SchoolService service.
 type SchoolServiceClient interface {
 	CreateSchool(context.Context, *v1.CreateSchoolRequest) (*v1.CreateSchoolResponse, error)
-	SubmitSchoolDocument(context.Context, *v1.SubmitSchoolDocumentRequest) (*v1.SubmitSchoolDocumentResponse, error)
+	SubmitSchoolRequest(context.Context, *v1.SubmitSchoolRequestRequest) (*v1.SubmitSchoolRequestResponse, error)
+	UploadSchoolDocument(context.Context, *v1.UploadSchoolDocumentRequest) (*v1.UploadSchoolDocumentResponse, error)
 }
 
 // NewSchoolServiceClient constructs a client for the go_sms.identity.v1.SchoolService service. By
@@ -64,10 +68,16 @@ func NewSchoolServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(schoolServiceMethods.ByName("CreateSchool")),
 			connect.WithClientOptions(opts...),
 		),
-		submitSchoolDocument: connect.NewClient[v1.SubmitSchoolDocumentRequest, v1.SubmitSchoolDocumentResponse](
+		submitSchoolRequest: connect.NewClient[v1.SubmitSchoolRequestRequest, v1.SubmitSchoolRequestResponse](
 			httpClient,
-			baseURL+SchoolServiceSubmitSchoolDocumentProcedure,
-			connect.WithSchema(schoolServiceMethods.ByName("SubmitSchoolDocument")),
+			baseURL+SchoolServiceSubmitSchoolRequestProcedure,
+			connect.WithSchema(schoolServiceMethods.ByName("SubmitSchoolRequest")),
+			connect.WithClientOptions(opts...),
+		),
+		uploadSchoolDocument: connect.NewClient[v1.UploadSchoolDocumentRequest, v1.UploadSchoolDocumentResponse](
+			httpClient,
+			baseURL+SchoolServiceUploadSchoolDocumentProcedure,
+			connect.WithSchema(schoolServiceMethods.ByName("UploadSchoolDocument")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -76,7 +86,8 @@ func NewSchoolServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 // schoolServiceClient implements SchoolServiceClient.
 type schoolServiceClient struct {
 	createSchool         *connect.Client[v1.CreateSchoolRequest, v1.CreateSchoolResponse]
-	submitSchoolDocument *connect.Client[v1.SubmitSchoolDocumentRequest, v1.SubmitSchoolDocumentResponse]
+	submitSchoolRequest  *connect.Client[v1.SubmitSchoolRequestRequest, v1.SubmitSchoolRequestResponse]
+	uploadSchoolDocument *connect.Client[v1.UploadSchoolDocumentRequest, v1.UploadSchoolDocumentResponse]
 }
 
 // CreateSchool calls go_sms.identity.v1.SchoolService.CreateSchool.
@@ -88,9 +99,18 @@ func (c *schoolServiceClient) CreateSchool(ctx context.Context, req *v1.CreateSc
 	return nil, err
 }
 
-// SubmitSchoolDocument calls go_sms.identity.v1.SchoolService.SubmitSchoolDocument.
-func (c *schoolServiceClient) SubmitSchoolDocument(ctx context.Context, req *v1.SubmitSchoolDocumentRequest) (*v1.SubmitSchoolDocumentResponse, error) {
-	response, err := c.submitSchoolDocument.CallUnary(ctx, connect.NewRequest(req))
+// SubmitSchoolRequest calls go_sms.identity.v1.SchoolService.SubmitSchoolRequest.
+func (c *schoolServiceClient) SubmitSchoolRequest(ctx context.Context, req *v1.SubmitSchoolRequestRequest) (*v1.SubmitSchoolRequestResponse, error) {
+	response, err := c.submitSchoolRequest.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UploadSchoolDocument calls go_sms.identity.v1.SchoolService.UploadSchoolDocument.
+func (c *schoolServiceClient) UploadSchoolDocument(ctx context.Context, req *v1.UploadSchoolDocumentRequest) (*v1.UploadSchoolDocumentResponse, error) {
+	response, err := c.uploadSchoolDocument.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -100,7 +120,8 @@ func (c *schoolServiceClient) SubmitSchoolDocument(ctx context.Context, req *v1.
 // SchoolServiceHandler is an implementation of the go_sms.identity.v1.SchoolService service.
 type SchoolServiceHandler interface {
 	CreateSchool(context.Context, *v1.CreateSchoolRequest) (*v1.CreateSchoolResponse, error)
-	SubmitSchoolDocument(context.Context, *v1.SubmitSchoolDocumentRequest) (*v1.SubmitSchoolDocumentResponse, error)
+	SubmitSchoolRequest(context.Context, *v1.SubmitSchoolRequestRequest) (*v1.SubmitSchoolRequestResponse, error)
+	UploadSchoolDocument(context.Context, *v1.UploadSchoolDocumentRequest) (*v1.UploadSchoolDocumentResponse, error)
 }
 
 // NewSchoolServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -116,18 +137,26 @@ func NewSchoolServiceHandler(svc SchoolServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(schoolServiceMethods.ByName("CreateSchool")),
 		connect.WithHandlerOptions(opts...),
 	)
-	schoolServiceSubmitSchoolDocumentHandler := connect.NewUnaryHandlerSimple(
-		SchoolServiceSubmitSchoolDocumentProcedure,
-		svc.SubmitSchoolDocument,
-		connect.WithSchema(schoolServiceMethods.ByName("SubmitSchoolDocument")),
+	schoolServiceSubmitSchoolRequestHandler := connect.NewUnaryHandlerSimple(
+		SchoolServiceSubmitSchoolRequestProcedure,
+		svc.SubmitSchoolRequest,
+		connect.WithSchema(schoolServiceMethods.ByName("SubmitSchoolRequest")),
+		connect.WithHandlerOptions(opts...),
+	)
+	schoolServiceUploadSchoolDocumentHandler := connect.NewUnaryHandlerSimple(
+		SchoolServiceUploadSchoolDocumentProcedure,
+		svc.UploadSchoolDocument,
+		connect.WithSchema(schoolServiceMethods.ByName("UploadSchoolDocument")),
 		connect.WithHandlerOptions(opts...),
 	)
 	return "/go_sms.identity.v1.SchoolService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SchoolServiceCreateSchoolProcedure:
 			schoolServiceCreateSchoolHandler.ServeHTTP(w, r)
-		case SchoolServiceSubmitSchoolDocumentProcedure:
-			schoolServiceSubmitSchoolDocumentHandler.ServeHTTP(w, r)
+		case SchoolServiceSubmitSchoolRequestProcedure:
+			schoolServiceSubmitSchoolRequestHandler.ServeHTTP(w, r)
+		case SchoolServiceUploadSchoolDocumentProcedure:
+			schoolServiceUploadSchoolDocumentHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -141,6 +170,10 @@ func (UnimplementedSchoolServiceHandler) CreateSchool(context.Context, *v1.Creat
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.SchoolService.CreateSchool is not implemented"))
 }
 
-func (UnimplementedSchoolServiceHandler) SubmitSchoolDocument(context.Context, *v1.SubmitSchoolDocumentRequest) (*v1.SubmitSchoolDocumentResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.SchoolService.SubmitSchoolDocument is not implemented"))
+func (UnimplementedSchoolServiceHandler) SubmitSchoolRequest(context.Context, *v1.SubmitSchoolRequestRequest) (*v1.SubmitSchoolRequestResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.SchoolService.SubmitSchoolRequest is not implemented"))
+}
+
+func (UnimplementedSchoolServiceHandler) UploadSchoolDocument(context.Context, *v1.UploadSchoolDocumentRequest) (*v1.UploadSchoolDocumentResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("go_sms.identity.v1.SchoolService.UploadSchoolDocument is not implemented"))
 }

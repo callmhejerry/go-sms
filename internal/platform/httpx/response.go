@@ -3,8 +3,6 @@ package httpx
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
-	"log/slog"
 	"net/http"
 
 	"connectrpc.com/connect"
@@ -36,13 +34,17 @@ type successResponse struct {
 
 func RespondWithError(w http.ResponseWriter, r *http.Request, err error) {
 	var errResponse errorResponse
-	slog.Info("error type", "type", fmt.Sprintf("error: %T", err))
 
 	var appErr *app_error.AppError
 	var cErr *connect.Error
 
+	if logContext, ok := r.Context().Value(LogContextKey).(*LogContext); ok {
+		logContext.err = errors.Unwrap(err)
+	}
+
 	switch {
 	case errors.As(err, &appErr):
+
 		errResponse = errorResponse{
 			Reason:    appErr.Reason,
 			Message:   appErr.Message,
@@ -58,6 +60,13 @@ func RespondWithError(w http.ResponseWriter, r *http.Request, err error) {
 			Reason:    reason,
 			Message:   "internal server error",
 			Status:    status,
+			RequestID: RequestIDFromCtx(r.Context()),
+		}
+	default:
+		errResponse = errorResponse{
+			Reason:    "INTERNAL_ERROR",
+			Message:   "internal server error",
+			Status:    http.StatusInternalServerError,
 			RequestID: RequestIDFromCtx(r.Context()),
 		}
 	}

@@ -16,7 +16,7 @@ type LocalUploadProvider struct {
 	port         int
 }
 
-func NewLocalUploadProvider(uploadFolder string) *LocalUploadProvider {
+func NewLocalUploadProvider(uploadFolder string) UploadProvider {
 	return &LocalUploadProvider{uploadFolder: uploadFolder}
 }
 
@@ -24,8 +24,14 @@ func (p *LocalUploadProvider) UploadFile(
 	_ context.Context,
 	file io.Reader, destinationPath string,
 ) (string, error) {
-	destinationFileName := filepath.Join(p.uploadFolder, destinationPath)
-	destinationFile, err := os.Open(destinationFileName)
+	destinationFilePath := filepath.Join(p.uploadFolder, destinationPath)
+
+	dir := filepath.Dir(destinationFilePath)
+
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "", app_error.Internal(err, "gateway")
+	}
+	destinationFile, err := os.Create(destinationFilePath)
 	if err != nil {
 		return "", app_error.Internal(err, "gateway")
 	}
@@ -33,5 +39,13 @@ func (p *LocalUploadProvider) UploadFile(
 	if _, err = io.Copy(destinationFile, file); err != nil {
 		return "", app_error.Internal(err, "gateway")
 	}
-	return fmt.Sprintf("http://%s:%d/uploads/%s", p.host, p.port, destinationFileName), nil
+	return fmt.Sprintf("http://%s:%d/%s", p.host, p.port, destinationFilePath), nil
+}
+
+func (p *LocalUploadProvider) DeleteFile(ctx context.Context, destinationPath string) error {
+	destinationFilePath := filepath.Join(p.uploadFolder, destinationPath)
+	if err := os.Remove(destinationFilePath); err != nil {
+		return app_error.Internal(err, "gateway")
+	}
+	return nil
 }

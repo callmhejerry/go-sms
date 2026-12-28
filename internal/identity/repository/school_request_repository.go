@@ -27,16 +27,35 @@ type SchoolRequestRepository interface {
 		userID uuid.UUID,
 	) (*identity_domain.SchoolRequestEntity, error)
 
-	SubmitSchoolRequestDocument(
+	AddSchoolRequestDocument(
 		ctx context.Context,
 		requestID uuid.UUID,
-		schoolDocuments []identity_domain.SchoolRequestDocumentEntity,
+		uploadedBy uuid.UUID,
+		status identity_domain.SchoolRequestDocumentStatus,
+		storageProvider string,
+		doc identity_domain.SchoolRequestDocumentEntity,
 	) error
 
 	GetSchoolRequests(
 		ctx context.Context,
 		userID uuid.UUID,
 	) ([]identity_domain.SchoolRequestEntity, error)
+
+	GetSchoolRequestById(
+		ctx context.Context,
+		requestID uuid.UUID,
+	) (*identity_domain.SchoolRequestEntity, error)
+
+	GetSchoolRequestDocuments(
+		ctx context.Context,
+		requestID uuid.UUID,
+	) ([]identity_domain.SchoolRequestDocumentEntity, error)
+
+	UpdateSchoolRequestStatus(
+		ctx context.Context,
+		requestID uuid.UUID,
+		status string,
+	) (*identity_domain.SchoolRequestEntity, error)
 }
 
 type SchoolRequestPostgresRepository struct {
@@ -80,42 +99,35 @@ func (r *SchoolRequestPostgresRepository) CreateSchoolRequest(
 	return identity_domain.SchoolRequestEntityFromDb(row), nil
 }
 
-func (r *SchoolRequestPostgresRepository) SubmitSchoolRequestDocument(
+func (r *SchoolRequestPostgresRepository) AddSchoolRequestDocument(
 	ctx context.Context,
 	requestID uuid.UUID,
-	schoolDocuments []identity_domain.SchoolRequestDocumentEntity,
+	uploadedBy uuid.UUID,
+	status identity_domain.SchoolRequestDocumentStatus,
+	storageProvider string,
+	doc identity_domain.SchoolRequestDocumentEntity,
 ) error {
-	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		q := r.queries.WithTx(tx)
-		for _, docs := range schoolDocuments {
-			_, err := q.CreateSchoolRequestDocument(ctx, identity_db.CreateSchoolRequestDocumentParams{
-				RequestID: requestID,
-				Type:      string(docs.Type),
-				Url:       docs.Url,
-			})
-
-			var pgErr *pgconn.PgError
-			switch {
-			case err == nil:
-				continue
-			case errors.As(err, &pgErr) && pgErr.Code == postgres.ForiegnKeyViolation:
-				return app_error.NotFound(err, SCHOOL_REQUEST_NOT_FOUND, "no request with this id")
-			default:
-				return app_error.Internal(err, r.service)
-			}
-		}
-
-		_, err := q.ChangeSchoolRequestStatus(ctx, identity_db.ChangeSchoolRequestStatusParams{
-			ID:     requestID,
-			Status: string(identity_domain.SUBMITTED),
-		})
-		if err != nil {
-			return app_error.Internal(err, r.service)
-		}
-
-		return nil
+	_, err := r.queries.CreateSchoolRequestDocument(ctx, identity_db.CreateSchoolRequestDocumentParams{
+		RequestID:       requestID,
+		Type:            string(doc.Type),
+		UploadedBy:      uploadedBy,
+		Status:          string(status),
+		StorageKey:      doc.StorageKey,
+		StorageProvider: storageProvider,
+		FileName:        doc.FileName,
+		SizeBytes:       doc.FileSize,
+		ContentType:     doc.ContentType,
 	})
-	return err
+
+	var pgErr *pgconn.PgError
+	switch {
+	case err == nil:
+		return nil
+	case errors.As(err, &pgErr) && pgErr.Code == postgres.ForiegnKeyViolation:
+		return app_error.NotFound(err, SCHOOL_REQUEST_NOT_FOUND, "no request with this id")
+	default:
+		return app_error.Internal(err, r.service)
+	}
 }
 
 func (r *SchoolRequestPostgresRepository) GetSchoolRequests(
@@ -140,4 +152,57 @@ func (r *SchoolRequestPostgresRepository) GetSchoolRequests(
 	}
 
 	return requests, nil
+}
+
+func (r *SchoolRequestPostgresRepository) GetSchoolRequestById(
+	ctx context.Context,
+	requestID uuid.UUID,
+) (*identity_domain.SchoolRequestEntity, error) {
+	row, err := r.queries.GetSchoolRequestByID(ctx, requestID)
+	if err != nil {
+		return nil, app_error.NotFound(err, SCHOOL_REQUEST_NOT_FOUND, "school request not found")
+	}
+	return identity_domain.SchoolRequestEntityFromDb(row), nil
+}
+
+func (r *SchoolRequestPostgresRepository) GetSchoolRequestDocuments(
+	ctx context.Context,
+	requestID uuid.UUID,
+) ([]identity_domain.SchoolRequestDocumentEntity, error) {
+	rows, err := r.queries.GetSchoolRequestDocuments(ctx, requestID)
+	if err != nil {
+		return nil, app_error.Internal(err, r.service)
+	}
+
+	documents := make([]identity_domain.SchoolRequestDocumentEntity, 0, len(rows))
+	for _, row := range rows {
+		documents = append(documents, identity_domain.SchoolRequestDocumentEntity{
+			Type:        identity_domain.SchoolRequestDocumentType(row.Type),
+			StorageKey:  row.StorageKey,
+			FileName:    row.FileName,
+			FileSize:    row.SizeBytes,
+			ContentType: row.ContentType,
+		})
+	}
+	return documents, nil
+}
+
+func (r *SchoolRequestPostgresRepository) UpdateSchoolRequestStatus(
+	ctx context.Context,
+	requestID uuid.UUID,
+	status string,
+) (*identity_domain.SchoolRequestEntity, error) {
+	row, err := r.queries.ChangeSchoolRequestStatus(ctx, identity_db.ChangeSchoolRequestStatusParams{
+		ID:     requestID,
+		Status: status,
+	})
+
+	switch {
+	case err == nil:
+		return identity_domain.SchoolRequestEntityFromDb(row), nil
+	case errors.Is(err, pgx.ErrNoRows):
+		return nil, app_error.NotFound(err, SCHOOL_REQUEST_NOT_FOUND, "no request with this id")
+	default:
+		return nil, app_error.Internal(err, r.service)
+	}
 }
